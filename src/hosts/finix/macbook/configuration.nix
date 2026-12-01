@@ -27,6 +27,7 @@ in
       # hardware
       apple-silicon
       networkmanager
+      ntpdate
       zswap
       # power
       upower

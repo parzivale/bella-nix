@@ -30,6 +30,7 @@ in
       bolt-launcher
       mangohud
       networkmanager
+      ntpdate
       obs
       lact
       flightcore
