@@ -13,5 +13,10 @@ _: {
   # names as depending on those properties, and both are in this stack.
   flake.modules.finix.udev = {
     services.udev.enable = true;
+
+    # eudev's 50-udev-default.rules hands rtc/ptp devices to a `clock` group
+    # that systemd-sysusers would create elsewhere; nothing does on finix, so
+    # udevd warns on every boot without it.
+    users.groups.clock = { };
   };
 }
