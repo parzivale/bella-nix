@@ -172,7 +172,6 @@
       },
       "original": {
         "owner": "ginix-org",
-        "ref": "providers-services/no-trunk",
         "repo": "community-modules",
         "type": "github"
       }

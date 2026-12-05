@@ -150,9 +150,9 @@
     # formatter only), so there is nothing to make follow ours.
     finix.url = "github:ginix-org/ginix";
 
-    # Likewise, and on the branch where its modules name their deps rather than
-    # ginix's old trunk levels - which is what makes them evaluate on it at all.
-    community-modules.url = "github:ginix-org/community-modules/providers-services/no-trunk";
+    # Likewise. Its modules name their deps rather than ginix's old trunk
+    # levels, which is what makes them evaluate against current ginix at all.
+    community-modules.url = "github:ginix-org/community-modules";
 
     jev-bot = {
       url = "github:parzivale/jev-bot";
