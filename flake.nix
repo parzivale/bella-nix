@@ -5,22 +5,11 @@
   # https://nixos.org/manual/nix/unstable/command-ref/new-cli/nix3-flake.html#flake-inputs
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    # Pinned to the last nixpkgs rev that still provides libdisplay-info_0_2, which
-    # niri-flake requires (niri's libdisplay-info-sys demands >=0.1.0, <0.3.0) but
-    # which nixpkgs has since removed. Drop once niri-flake moves to libdisplay-info 0.3+.
-    nixpkgs-libdisplay-info.url = "github:nixos/nixpkgs/753cc8a3a87467296ddd1fa93f0cc3e81120ee46";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       # flake-parts only reads `.lib` off this, which nixpkgs provides too — so
       # point it at ours instead of fetching a separate nixpkgs.lib tree.
       inputs.nixpkgs-lib.follows = "nixpkgs";
-    };
-
-    niri-unstable = {
-      url = "github:YaLTeR/niri";
-      # Consumed purely as a source tree by niri-flake; its own nixpkgs would
-      # otherwise be a second full tree in the lock for nothing.
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Deliberately NOT following our nixpkgs: chaotic-nyx's binary cache is built
@@ -66,11 +55,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # For its home-manager module only - niri itself is nixpkgs'; see
+    # src/modules/programs/niri/niri.nix. Its niri and xwayland-satellite sources
+    # are left as its own: they are flake = false, so no nixpkgs comes with them,
+    # and its settings module parses binds.rs out of them.
     niri-flake = {
       url = "github:sodiboo/niri-flake";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        niri-unstable.follows = "niri-unstable";
         # niri-flake only touches nixpkgs-stable in its own checks and cache job
         # (packages.all-niri-flake-packages) — nothing we consume. Collapse it
         # rather than locking a third nixpkgs.

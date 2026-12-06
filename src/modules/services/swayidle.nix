@@ -51,7 +51,7 @@
     {
       imports = [
         inputs.self.modules.nixos.home-manager
-        # `pkgs.niri` below comes from niri-flake's overlay, which niri.nix owns.
+        # `pkgs.niri` below is nixpkgs', the same package niri.nix runs.
         inputs.self.modules.nixos.niri
       ];
 

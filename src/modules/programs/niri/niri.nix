@@ -1,19 +1,9 @@
+# niri itself is nixpkgs'; niri-flake is here for its home-manager module only - the
+# typed `programs.niri.settings`, `config.lib.niri.actions`, the stylix target and the
+# KDL validation. Its own packages are not used: niri-flake (as of 9ee3e13) still
+# asserts libdisplay-info 0.2, which nixpkgs removed, and pinning an old nixpkgs to
+# feed it that was the price of the newer compositor.
 { inputs, ... }:
-let
-  overlays = [
-    # niri-flake (as of rev 9ee3e13) still builds against libdisplay-info_0_2,
-    # which nixpkgs removed. niri's libdisplay-info-sys crate pins the pkg-config
-    # library to >=0.1.0, <0.3.0, so 0.3+ won't do — pull the real 0.2 package
-    # from a pinned pre-removal nixpkgs.
-    (final: prev: {
-      libdisplay-info_0_2 =
-        (import inputs.nixpkgs-libdisplay-info {
-          inherit (prev.stdenv.hostPlatform) system;
-        }).libdisplay-info_0_2;
-    })
-    inputs.niri-flake.overlays.niri
-  ];
-in
 {
   flake.modules.homeManager.niri =
     { config, pkgs, ... }:
@@ -81,8 +71,6 @@ in
         inputs.self.modules.nixos.home-manager
       ];
 
-      nixpkgs.overlays = overlays;
-
       services = {
         greetd = {
           enable = true;
@@ -100,7 +88,7 @@ in
       services.getty.autologinUser = user;
       programs.niri = {
         enable = true;
-        package = pkgs.niri-unstable;
+        package = pkgs.niri;
       };
 
       home-manager.users.${user}.imports = [ inputs.self.modules.homeManager.niri ];
@@ -123,15 +111,7 @@ in
       # session. Creating one means asking a systemd manager, and there is none
       # here. Without the feature niri spawns the process itself, which is the
       # behaviour to want when nothing is going to answer.
-      #
-      # niri-flake's postFixup unconditionally `substituteInPlace`s
-      # $out/lib/systemd/user/niri.service, but postInstall only creates that
-      # file when withSystemd is on - so with it off (and withDinit off, the
-      # default) the build crashes patching a file that was never installed.
-      # We don't want that unit anyway with no systemd here, so drop postFixup.
-      niri = (pkgs.niri-unstable.override { withSystemd = false; }).overrideAttrs (_: {
-        postFixup = "";
-      });
+      niri = pkgs.niri.override { withSystemd = false; };
     in
     {
       imports = [
@@ -151,8 +131,6 @@ in
         # from - and its bus, and its log.
         inputs.self.modules.finix.user-services
       ];
-
-      nixpkgs.overlays = overlays;
 
       programs.niri = {
         enable = true;
@@ -240,9 +218,9 @@ in
 
         # The other half of what that injection does. The home module validates the
         # generated KDL by running this niri against it, so a package that is not
-        # the one being run validates against the wrong grammar - which it did: it
-        # defaulted to niri 25.08 and rejected `debug { disable-direct-scanout }`,
-        # a key that release does not have.
+        # the one being run validates against the wrong grammar - which it did: left
+        # to niri-flake's default it was niri 25.08, and rejected
+        # `debug { disable-direct-scanout }`, a key that release does not have.
         programs.niri.package = niri;
       };
     };
