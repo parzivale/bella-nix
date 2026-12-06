@@ -1,7 +1,7 @@
 { inputs, ... }:
 let
-  hostName = "hp-victus-laptop";
-  hostKey = ../../hosts/nixos/hp-victus-laptop/ssh_host_ed25519_key.pub;
+  hostName = "Cerberus";
+  hostKey = ../../hosts/finix/Cerberus/ssh_host_ed25519_key.pub;
 
   # As in `use-arm-builders`: one value, taken by the same submodule on both
   # sides.

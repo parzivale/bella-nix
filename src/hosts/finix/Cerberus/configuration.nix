@@ -21,6 +21,7 @@ in
       home-manager
       disko
       zswap
+      remote-builder
       use-arm-builders
       deployer
       deployable

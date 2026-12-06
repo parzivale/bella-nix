@@ -21,7 +21,6 @@ in
     deployer
     deployable
     desktop
-    remote-builder
     # GPU + monitor control
     nvidia
     ddcutil
