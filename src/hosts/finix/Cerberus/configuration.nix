@@ -36,7 +36,6 @@ in
       lact
       flightcore
       r8126
-      modprobed-db
       # linuxPackages_cachyos below
       chaotic
     ])
@@ -55,19 +54,8 @@ in
   # there is never in question.
   finit.enable = true;
 
-  # chaotic-nyx's _processor_opt only knows NATIVE/ZEN4/GENERIC_Vn (mirrors
-  # arch/x86/Kconfig.cpu, which has no MZEN5 choice yet). But -march is just
-  # a KBUILD_CFLAGS entry appended after the Kconfig-driven one in
-  # arch/x86/Makefile, and KCFLAGS is appended last of all in the top-level
-  # Makefile — so it wins regardless of which CPU choice Kconfig picked, and
-  # regardless of which host actually compiles it.
-  boot.kernelPackages = pkgs.linuxPackages_cachyos.extend (
-    _final: prev: {
-      kernel = prev.kernel.overrideAttrs (old: {
-        buildFlags = (old.buildFlags or [ ]) ++ [ "KCFLAGS=-march=znver5 -mtune=znver5" ];
-      });
-    }
-  );
+  # Stock, so it comes from chaotic-nyx's cache rather than being compiled here.
+  boot.kernelPackages = pkgs.linuxPackages_cachyos;
 
   # `size` has no counterpart: nixos creates the swapfile when told how big, and
   # finix only mounts one that is already there. Which it is - /persistent
