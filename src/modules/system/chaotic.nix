@@ -16,7 +16,15 @@
   #
   # The cache is the thing worth noticing: building a chaotic package without
   # nyx-cache.chaotic.cx means building it, and these are not small.
+  #
+  # So the cache is added by hand, the half of chaotic's nixos module that does transfer. Read
+  # from its flake rather than copied, so a rotated key follows the input.
   flake.modules.finix.chaotic = {
     nixpkgs.overlays = [ inputs.chaotic.overlays.default ];
+
+    services.nix-daemon.settings = with inputs.chaotic.nixConfig; {
+      substituters = extra-substituters;
+      trusted-public-keys = extra-trusted-public-keys;
+    };
   };
 }
