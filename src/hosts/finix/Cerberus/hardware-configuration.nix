@@ -1,6 +1,7 @@
 _:
 {
   lib,
+  pkgs,
   modules,
   ...
 }:
@@ -22,6 +23,9 @@ _:
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
+    # ROCm's OpenCL driver. finix has no `hardware.amdgpu.opencl` like nixos, which is
+    # only this line behind an option.
+    extraPackages = [ pkgs.rocmPackages.clr.icd ];
   };
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
