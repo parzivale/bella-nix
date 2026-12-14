@@ -304,7 +304,6 @@
       },
       "original": {
         "owner": "ginix-org",
-        "ref": "providers-devices",
         "repo": "ginix",
         "type": "github"
       }
