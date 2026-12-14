@@ -21,6 +21,7 @@ let
     "fuzzel"
     "_1password"
     "claude"
+    "discord-mcp"
     "spotify-player"
     "prismlauncher"
     "blender"
