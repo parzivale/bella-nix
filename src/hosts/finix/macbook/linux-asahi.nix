@@ -477,6 +477,15 @@ let
             CRYPTO_AES_ARM64_CE_BLK = yes;
             CRYPTO_AES_ARM64_CE_CCM = yes;
             CRYPTO_GHASH_ARM64_CE = yes;
+
+            # -------------------------------------------------------------------------------
+            # Virtualisation
+            # -------------------------------------------------------------------------------
+            # /dev/kvm, for muvm: libkrun runs a 4K-page guest that FEX can run x86 code in
+            # where the 16K host pages break it. libkrun does its virtio devices (vsock, fs,
+            # gpu) in userspace, so no vhost or tap is needed here.
+            VIRTUALIZATION = yes;
+            KVM = yes; # A bool on arm64: the EL2 code has to be in the image, not a module.
           };
         }
       ]
