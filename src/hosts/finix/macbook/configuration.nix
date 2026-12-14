@@ -43,8 +43,10 @@ in
       # the always-loaded set, so it is named here.
       modules.binfmt
 
-      # sinit, for the backend named below. finit is always loaded; this one is not.
+      # sinit as PID 1 and finix-rc as the service manager, selected below. finit is always
+      # loaded; these are not.
       modules.sinit
+      modules.finix-rc
     ];
 
   # sinit rather than finit, which is a measurement and not a preference.
@@ -71,6 +73,7 @@ in
   # and no start or stop timeout bounds. Services are still supervised and still restarted -
   # speakersafetyd depends on that and it still holds.
   sinit.enable = true;
+  finix-rc.enable = true;
 
   # x86_64 Wine, through FEX rather than qemu.
   #
