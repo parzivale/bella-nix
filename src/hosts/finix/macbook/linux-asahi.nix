@@ -286,6 +286,14 @@ let
             USB_ROLE_SWITCH = yes;
             TYPEC = module;
             TYPEC_TPS6598X = module;
+            # Not optional, though nothing looks like it needs it: tipd's cd321x takes the
+            # USB4 router (the `cio` node) as its thunderbolt-switch, and defers - silently,
+            # forever - until thunderbolt_apple has registered one. Without it the Type-C
+            # ports never come up, so no USB device enumerates at all. The router in turn
+            # waits on the cio's reset controller, which has a driver of its own.
+            USB4 = module;
+            USB4_APPLE_SOC = module;
+            RESET_APPLE_CIO = module;
 
             SCSI = yes;
             BLK_DEV_SD = yes;
