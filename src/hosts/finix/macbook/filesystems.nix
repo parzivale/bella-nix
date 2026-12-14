@@ -14,7 +14,7 @@ _: {
   # on a running machine anyway, which is a different and better thing than a boot-time fsck.
   fileSystems = {
     "/persistent" = {
-      device = "/dev/nvme0n1p5";
+      device = "PARTUUID=ed22f578-db65-4ea0-bb26-8a195aa5052d";
       neededForBoot = true;
       noCheck = true;
       fsType = "btrfs";
@@ -22,7 +22,7 @@ _: {
     };
 
     "/nix" = {
-      device = "/dev/nvme0n1p5";
+      device = "PARTUUID=ed22f578-db65-4ea0-bb26-8a195aa5052d";
       neededForBoot = true;
       noCheck = true;
       fsType = "btrfs";

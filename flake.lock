@@ -163,16 +163,16 @@
     },
     "community-modules": {
       "locked": {
-        "lastModified": 1796523588,
-        "narHash": "sha256-Y5oFuVN/18n7HYHIlq9FlUXu/6dCSn7HYT4FslbuZiY=",
+        "lastModified": 1797271521,
+        "narHash": "sha256-diwgYDuZvlBam1oOAYfBY8bFQwZEk0ezEdqGpGDRnY8=",
         "owner": "ginix-org",
         "repo": "community-modules",
-        "rev": "b0b7ddadb8ca3799c3b43d6bffe21c61b4925984",
+        "rev": "df718cd7659ab70a31368c9ae9fc22d05984e260",
         "type": "github"
       },
       "original": {
         "owner": "ginix-org",
-        "ref": "providers-services/no-trunk",
+        "ref": "providers-devices",
         "repo": "community-modules",
         "type": "github"
       }
@@ -295,15 +295,16 @@
     },
     "finix": {
       "locked": {
-        "lastModified": 1796523351,
-        "narHash": "sha256-PXeepp0IM6w/q7vyklj8UP+H4gwW9sJfF4sT1B7b2eQ=",
+        "lastModified": 1797271154,
+        "narHash": "sha256-KLc0NIAI7HxLKFkSRJRuebcUX5PySyODMiorQyGTtkQ=",
         "owner": "ginix-org",
         "repo": "ginix",
-        "rev": "806c4f33c5b9a82291548199228672bddcbe681a",
+        "rev": "05fdbec9524736846810bf58233a7823a1056d58",
         "type": "github"
       },
       "original": {
         "owner": "ginix-org",
+        "ref": "providers-devices",
         "repo": "ginix",
         "type": "github"
       }

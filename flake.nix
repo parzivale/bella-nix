@@ -140,11 +140,11 @@
 
     # Declares no inputs of its own (it pins nixpkgs through lon for its
     # formatter only), so there is nothing to make follow ours.
-    finix.url = "github:ginix-org/ginix";
+    finix.url = "github:ginix-org/ginix/providers-devices";
 
     # Likewise, and on the branch where its modules name their deps rather than
     # ginix's old trunk levels - which is what makes them evaluate on it at all.
-    community-modules.url = "github:ginix-org/community-modules/providers-services/no-trunk";
+    community-modules.url = "github:ginix-org/community-modules/providers-devices";
 
     jev-bot = {
       url = "github:parzivale/jev-bot";

@@ -1,4 +1,5 @@
-_: {
+{ inputs, ... }:
+{
   # Only a finix module, and deliberately: on nixos udev is systemd-udevd, which
   # is there whether or not anything says so, and a nixos twin of this would be
   # an empty module inviting imports that mean nothing. Anything needing device
@@ -12,6 +13,9 @@ _: {
   # written for the other backend. udisks2 and pipewire are the two libudev-zero
   # names as depending on those properties, and both are in this stack.
   flake.modules.finix.udev = {
+    # finix imports no device manager by default
+    imports = [ inputs.finix.nixosModules.udev ];
+
     services.udev.enable = true;
 
     # eudev's 50-udev-default.rules hands rtc/ptp devices to a `clock` group
