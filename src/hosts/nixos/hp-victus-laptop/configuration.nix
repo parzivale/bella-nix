@@ -56,11 +56,9 @@ in
     home.stateVersion = "25.11";
     # programs.niri.settings.xwayland-satellite.enable = false;
 
-    # The only active output (HDMI-A-1) hangs off the NVIDIA card, but the AMD
-    # iGPU is boot_vga=1 so niri picks it as the primary render node by default.
-    # That puts a cross-GPU copy on every composited frame. Pin rendering to the
-    # card that owns the display. Uses the PCI path since renderD* numbering
-    # isn't guaranteed stable across boots.
+    # The display is on the NVIDIA card, but the AMD iGPU is boot_vga, so niri renders there by
+    # default and copies every frame across. Pin rendering to the NVIDIA card, by PCI path
+    # (renderD* numbers can change between boots).
     programs.niri.settings.debug.render-drm-device = "/dev/dri/by-path/pci-0000:01:00.0-render";
   };
 }

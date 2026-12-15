@@ -15,15 +15,8 @@ _:
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = "/boot";
-                # `X-mount.mkdir` because the root is a tmpfs and /boot is not
-                # `neededForBoot`: the initrd does not mount it, so `mount -a` does,
-                # after the switch - onto a root where nothing has created the
-                # directory. systemd generates a mount unit that mkdirs first and
-                # nixos never had to say this; `mount -a` does not, and fails with
-                # the mount point not existing.
-                #
-                # util-linux' own option, not a systemd one, and the idiom finix
-                # already uses for /run/wrappers.
+                # The root is a tmpfs and /boot is mounted by `mount -a` after the initrd, so the
+                # mount point must be created.
                 mountOptions = [
                   "umask=0077"
                   "X-mount.mkdir"
@@ -68,10 +61,7 @@ _:
     };
   };
 
-  # disko's btrfs-subvolume module doesn't set neededForBoot, but preservation's
-  # inInitrd bind-mounts (machine-id, ssh host keys, random-seed) run during
-  # initrd before switch-root — without this, /persistent isn't mounted yet at
-  # that point and the bind-mounts silently attach to the empty tmpfs root
-  # instead of the real disk, so machine-id (and host keys) regenerate every boot.
+  # Preservation bind-mounts machine-id and the ssh host keys from /persistent in the initrd,
+  # so it must be mounted there. disko does not set this.
   fileSystems."/persistent".neededForBoot = true;
 }

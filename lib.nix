@@ -10,16 +10,11 @@ in
 rec {
   vars = import ./vars.nix;
 
-  # Every module file is loaded as a keyed stub around its path rather than as
-  # a bare path. `key` is what the module system dedupes and reports on, and a
-  # repo-relative name ("modules/programs/git.nix") reads better there than the
-  # store path a bare path keys itself by. The key must *not* be that path
-  # string: the module system keeps only the first module for a given key, so
-  # an identical key would shadow the very import it wraps.
+  # Each module is wrapped with a `key` from its repo-relative path (e.g.
+  # "modules/programs/git.nix"), which the module system uses to dedupe and in errors. It must
+  # differ from the path itself, or it would shadow the import it wraps.
   #
-  # `module` is what actually gets imported: the path itself for an ordinary
-  # module, or the path already applied to its arguments for a host file.
-  # The key always comes from the path, so both kinds read the same.
+  # `module` is the path, or for a host file the path applied to its arguments.
   wrapModule = src: module: path: {
     key = "${baseNameOf src}/${lib.removePrefix "${toString src}/" (toString path)}";
     imports = [ module ];
@@ -29,18 +24,15 @@ rec {
   # host keys, firmware blobs) is skipped.
   nixFiles = src: builtins.filter (lib.hasSuffix ".nix") (lib.filesystem.listFilesRecursive src);
 
-  # The directories directly under `dir`, as `readDir` gives them. The filter
-  # is what keeps `.gitkeep` and other stray files out.
+  # the directories directly under `dir`
   subdirs = dir: lib.filterAttrs (_: type: type == "directory") (builtins.readDir dir);
 
   # Every module under `src` as a flat list of wrapped modules. These are
   # flake-parts modules, called with flake-parts' own arguments.
   loadModules = src: map (path: wrapModule src path path) (nixFiles src);
 
-  # One entry per host directory directly under `src`, keyed by hostname.
-  # Host files are written as
-  # `{ inputs }: <nixos module>`, so they are applied here, once, as they are
-  # loaded.
+  # One entry per host directory under `src`, keyed by hostname. Host files are
+  # `{ inputs }: <module>`, applied here.
   loadHosts =
     src:
     lib.mapAttrs (
@@ -53,21 +45,13 @@ rec {
       )
     ) (subdirs src);
 
-  # Hosts are split by the module system that evaluates them: each directory
-  # under `src/hosts` is a class, and the hosts inside it are evaluated by that
-  # class's entry in `builders` - nixpkgs' nixosSystem for `nixos/`, our
-  # `finixSystem` for `finix/`. Both sides land in `nixosConfigurations`, so
-  # deploy-rs and the checks treat them alike. A class directory with no
-  # entry in `builders` fails at `mkHost`.
+  # Each directory under `src/hosts` is a class, evaluated by its entry in `builders`: nixos
+  # through nixpkgs' nixosSystem, finix through `finixSystem`. Both land in `nixosConfigurations`.
   hosts = lib.mapAttrs (class: _: loadHosts (./src/hosts + "/${class}")) (subdirs ./src/hosts);
   modules = loadModules ./src/modules;
 
-  # Both classes get the same wrapper: `base`, and whatever the host itself
-  # imports. Everything a NixOS host needs beyond that — the user, nix
-  # settings, resolved, disko, agenix — is a module it asks for by name, so a
-  # finix host is not handed a pile of nixpkgs-only modules it cannot
-  # evaluate. finix supplies its own defaults through `nixosModules.default`,
-  # which `finixSystem` imports for us.
+  # Every host gets `base` plus what it imports. Everything else is imported by name, so finix
+  # hosts get no nixpkgs-only modules.
   hostModules = lib.concatLists (
     lib.mapAttrsToList (
       class:
@@ -79,18 +63,10 @@ rec {
     ) hosts
   );
 
-  # `flake.modules`, declared here rather than taken from
-  # inputs.flake-parts.flakeModules.modules, for one reason: upstream's
-  # wrapper carries `_class` and `_file` but no `key` — its source has a
-  # literal "TODO: set key?". Without one, a module reached through two
-  # importers (lazygit, via both `cli` and `desktop`) is anonymous twice
-  # over, so the module system keys it by each parent, evaluates it
-  # twice and merges its list-valued definitions twice. Giving it a key
-  # derived from its own name collapses the two back into one.
-  #
-  # The key can't be added on top of upstream's declaration: it attaches
-  # `_class`/`_file` through the option's `apply`, and mergeOptionDecls
-  # refuses a second declaration that also sets `apply`.
+  # `flake.modules`, as in flake-parts but with a `key` on each module. Without one, a module
+  # reached through two importers (lazygit, through `cli` and `desktop`) is evaluated twice and
+  # its lists merged twice. Declared here because a second declaration cannot add to
+  # flake-parts' `apply`.
   flakeModulesOption =
     { lib, moduleLocation, ... }:
     let
@@ -98,17 +74,11 @@ rec {
         class: name:
         let
           ident = "${toString moduleLocation}#modules.${lib.strings.escapeNixIdentifier class}.${lib.strings.escapeNixIdentifier name}";
-          # `generic` is the one class that must not be stamped onto the
-          # module — its whole purpose is to stay usable from any class.
-          # That is the only part of this wrapper it has to skip, which
-          # is why upstream passes generic modules through untouched and
-          # they lose the metadata as collateral. A key constrains
-          # nothing, so it can carry one either way.
+          # `generic` modules get no `_class`, so they stay usable from any class
           class' = lib.optionalAttrs (class != "generic") { _class = class; };
         in
         module:
-        # A function, not a plain set, so it is taken as a full module
-        # even where submodule shorthand applies (flake-parts#326).
+        # a function, so it is taken as a full module even as submodule shorthand (flake-parts#326)
         { ... }:
         class'
         // {
@@ -125,23 +95,11 @@ rec {
       };
     };
 
-  # finix's counterpart to `lib.nixosSystem`: the same `{ specialArgs, modules }`
-  # in, the same evaluation-plus-`pkgs`/`lib` out, so the two classes differ
-  # only in which of the two `mkHost` calls.
+  # Like finix's own `finixSystem`, but evaluated with `class = "finix"`, so importing a
+  # `modules.nixos` module into a finix host fails at the import. finix's modules declare no class.
   #
-  # finix ships a `finixSystem` of its own, but it evaluates with
-  # `class = "nixos"`, which gives up the one check worth having once two
-  # module sets live in the same flake: nothing would stop a `modules.nixos`
-  # module being imported into a finix host, and it would fail later as a
-  # pile of missing options rather than at the import that caused it.
-  # Evaluate under `class = "finix"` instead — finix's own modules declare no
-  # class of their own, so they are content either way — and a mismatched
-  # import is rejected on the spot. This otherwise mirrors upstream's: same
-  # default module, same `modules` specialArg, same pkgs/lib passthrough.
-  #
-  # Two different `modules` meet here: `args.modules` is the caller's module
-  # list, while the `modules` specialArg is finix's module set, which hosts
-  # import from as `modules.facter` and the like.
+  # `args.modules` is the host's module list; the `modules` specialArg is finix's module set
+  # (`modules.facter` and so on).
   finixSystem =
     args@{
       specialArgs ? { },
@@ -156,9 +114,7 @@ rec {
         modules = [
           inputs.finix.nixosModules.default
 
-          # Which nixpkgs a machine is evaluated against is a fact about
-          # this flake, not about the machine, so it is said once here.
-          # The host says what it is, with `nixpkgs.hostPlatform`.
+          # the flake's nixpkgs; the host sets `nixpkgs.hostPlatform`
           { nixpkgs.source = inputs.nixpkgs; }
         ]
         ++ args.modules;
@@ -170,9 +126,7 @@ rec {
       inherit lib;
     };
 
-  # One builder per host class, i.e. per directory under `src/hosts`. This is
-  # the list of classes that exist: a class directory missing from it fails
-  # at `mkHost`.
+  # one builder per host class (directory under `src/hosts`)
   builders = {
     nixos = lib.nixosSystem;
     finix = finixSystem;
@@ -188,10 +142,8 @@ rec {
 
   hostSystem = hostName: self.nixosConfigurations.${hostName}.pkgs.stdenv.hostPlatform.system;
 
-  # One deployment path for both classes. finix is activated by nixos' own
-  # activation script because it answers the two questions that script asks:
-  # `system.build.toplevel` and `boot.loader.systemd-boot.enable` both come
-  # from its nixos-compat module, the second added upstream for this.
+  # Both classes deploy through nixos' activation, which finix supports through its
+  # nixos-compat module (`system.build.toplevel`, `boot.loader.systemd-boot.enable`).
   mkDeployForHost = hostName: {
     hostname = hostName + "." + vars.tailscale_dns;
     profiles.system.path =
@@ -199,8 +151,7 @@ rec {
         self.nixosConfigurations.${hostName};
   };
 
-  # The flake's `nixosConfigurations`, `deploy` and `checks`, for every host
-  # found under `src/hosts`.
+  # `nixosConfigurations`, `deploy` and `checks` for every host under `src/hosts`
   hostOutputs = mkHosts (builtins.mapAttrs (_: builtins.attrNames) hosts);
 
   mkHosts = classes: {
@@ -211,14 +162,9 @@ rec {
       user = "root";
       interactiveSudo = false;
 
-      # Prefixed verbatim to every privileged command, with `user` glued
-      # on the end - so what runs is `sudo <wrapper> root <command>`.
-      # deploy-rs documents this setting as "must accept at least two
-      # arguments: user name to execute commands as and the rest is the
-      # command to execute", which is the wrapper's argument protocol.
-      # It is what gives sudoers a fixed path to name, and what gets the
-      # closure's signature checked before activate-rs runs. See
-      # `deploy-user`.
+      # Prefixed to every privileged command, with `user` appended: `sudo <wrapper> root
+      # <command>`. The wrapper gives sudoers a fixed path, and checks the closure's signature
+      # before activation. See `deploy-user`.
       sudo = "sudo /run/current-system/sw/bin/deploy-activate";
 
       nodes = lib.genAttrs (lib.concatLists (lib.attrValues classes)) mkDeployForHost;
@@ -226,18 +172,13 @@ rec {
       activationTimeout = 180;
     };
 
-    # Only the systems we actually build for: deploy-rs's `lib` covers every
-    # system it supports (darwin, i686, ...), and mapping over all of it
-    # emitted checks for platforms this flake has no hosts on.
+    # only the systems this flake builds for, not every system deploy-rs supports
     checks = lib.genAttrs systems (
       system:
       let
         deployLib = inputs.deploy-rs.lib.${system};
 
-        # Both checks take the node's profile path as a build input, so an
-        # unfiltered `deploy` would make every system's checks drag in every
-        # other host's closure — building the aarch64 macbook and the desktop
-        # closure just to check embla.
+        # Both checks build the node's closure, so each system checks only its own hosts.
         nodesHere = lib.filterAttrs (hostName: _: hostSystem hostName == system) self.deploy.nodes;
 
         checksFor = nodes: deployLib.deployChecks (self.deploy // { inherit nodes; });
@@ -245,8 +186,7 @@ rec {
       {
         inherit (checksFor nodesHere) deploy-schema;
       }
-      # One activation check per host, so a failure names the host and a
-      # rebuild of one host doesn't invalidate the others' checks.
+      # one activation check per host, so a failure names the host
       // lib.mapAttrs' (
         hostName: node:
         lib.nameValuePair "deploy-activate-${hostName}"

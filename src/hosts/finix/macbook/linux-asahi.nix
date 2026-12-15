@@ -1,21 +1,8 @@
-# The Asahi kernel, built from a whitelist: nothing is compiled unless it is named here.
+# The Asahi kernel for the j493 (13" M2 MacBook Pro), built from a whitelist: allnoconfig plus
+# what is named here. Source and version come from nixos-apple-silicon's linux-asahi.
 #
-# Shaped after nixos-apple-silicon's own linux-asahi package, which this replaces, and
-# taking its source and version from it - so a bump of that input still moves this kernel,
-# and only the configuration is ours.
-#
-# The point is build time at no cost in speed. nixpkgs' common config and `autoModules`
-# together build most of the driver tree as modules, plus DWARF and BTF for all of it; this
-# starts from `allnoconfig` and turns on what the j493 (13" M2 MacBook Pro) and this
-# userland use. The list was taken from the running machine - lsmod, the drivers bound to
-# its devices, and its mounts - rather than from any other machine's.
-#
-# Optimisation stays where the stock kernel had it: gcc at -O2, no LTO. On top of that the C
-# code is tuned for the M2's cores, the same move Cerberus makes with znver5; rustc does not
-# read KCFLAGS, so the Rust drivers (the GPU among them) are built as before.
-#
-# No hardening: allnoconfig turns it all off and nothing turns it back on. seccomp and the
-# namespaces are kept, because the browser, Electron and Nix sandboxes are built on them.
+# C code is tuned for the M2; Rust drivers are not, as rustc ignores KCFLAGS. No hardening;
+# seccomp and namespaces are kept for the browser, Electron and Nix sandboxes.
 _:
 { config, lib, ... }:
 let
@@ -74,8 +61,7 @@ let
             MODULE_COMPRESS_ZSTD = yes;
             MODULE_COMPRESS_ALL = yes;
 
-            # Stage 1 is off today, and hardware-configuration.nix says flipping it back is
-            # all it takes to try again - so the kernel can still take an initrd.
+            # unused while there is no initrd, but kept to allow going back
             BLK_DEV_INITRD = yes;
             RD_ZSTD = yes;
 
@@ -95,7 +81,7 @@ let
             FW_LOADER_COMPRESS_ZSTD = yes;
 
             # -------------------------------------------------------------------------------
-            # Userland: finit, sandboxes, FEX
+            # Userland: init, sandboxes, FEX
             # -------------------------------------------------------------------------------
             SECCOMP = yes;
             SECCOMP_FILTER = yes;
@@ -225,19 +211,11 @@ let
             # -------------------------------------------------------------------------------
             # Storage and filesystems
             # -------------------------------------------------------------------------------
-            # The disk and the root filesystem are built in, because with no initrd nothing
-            # could load them. btrfs comes from finix's `builtinFilesystems`; the disk is here.
+            # Built in, as there is no initrd to load them. btrfs comes from finix's
+            # `builtinFilesystems`; the disk's driver is here.
             #
-            # nvme_apple is the ANS2 controller /dev/nvme0n1p5 sits on: an RTKit coprocessor
-            # reached over a mailbox, not a PCIe function, so none of generic NVMe's symbols
-            # bring it in. SART is the address filter it DMAs through, and NVME_APPLE depends
-            # on it directly. DART is the IOMMU, and has to be built in too: a built-in driver
-            # probes before any module loads, so a modular DART fails the probe with nothing
-            # said about why. MAILBOX is how the coprocessor is reached at all.
-            #
-            # These can be `y` only because this kernel is seeded from allnoconfig: SART starts
-            # at `n`, so by the time kconfig asks about NVMe its dependencies are no longer a
-            # seed's `m`, and `y` is on offer. From a defconfig seed it is refused.
+            # nvme_apple needs SART (its DMA filter), DART (the IOMMU, which must probe before any
+            # module loads) and MAILBOX. They can be `y` only because the seed is allnoconfig.
             NVME_APPLE = yes;
             APPLE_SART = yes;
             APPLE_DART = yes;
@@ -245,19 +223,7 @@ let
             BTRFS_FS_POSIX_ACL = yes;
             BLK_DEV = yes; # The menu zram is in.
 
-            # btrfs `select`s RAID6_PQ, and built in rather than modular its init benchmarks
-            # every implementation it has: 0.54s of this machine's 0.89s kernel init, on a
-            # machine with no raid.
-            #
-            #   [0.096036] raid6: neonx8   gen() 22227 MB/s
-            #   ... eight of them, ~68ms each ...
-            #   [0.640183] raid6: using neon recovery algorithm
-            #   [0.887763] Run /nix/store/...-finix-system/init as init process
-            #
-            # Without the benchmark the first implementation that works is taken instead of the
-            # fastest: neonx4 won at 22924 MB/s against neonx8's 22227, 3%, in a code path
-            # reached only by btrfs raid5/6 profiles and md-raid6 - neither of which exists on
-            # this disk.
+            # skip the raid6 boot benchmark (about 0.5s of kernel init); nothing here uses raid6
             RAID6_PQ_BENCHMARK = no;
 
             PCI = yes;
@@ -286,11 +252,8 @@ let
             USB_ROLE_SWITCH = yes;
             TYPEC = module;
             TYPEC_TPS6598X = module;
-            # Not optional, though nothing looks like it needs it: tipd's cd321x takes the
-            # USB4 router (the `cio` node) as its thunderbolt-switch, and defers - silently,
-            # forever - until thunderbolt_apple has registered one. Without it the Type-C
-            # ports never come up, so no USB device enumerates at all. The router in turn
-            # waits on the cio's reset controller, which has a driver of its own.
+            # Needed for the Type-C ports, so for every USB device: tipd waits for the USB4
+            # router, which waits for the cio reset controller.
             USB4 = module;
             USB4_APPLE_SOC = module;
             RESET_APPLE_CIO = module;
@@ -489,8 +452,7 @@ let
           };
         }
       ]
-      # What asahi's module passes, and what carries finix's built-in btrfs. Without it that
-      # would silently stop reaching this kernel.
+      # asahi's patches, and finix's built-in btrfs
       ++ config.boot.kernelPatches;
     };
 
@@ -506,12 +468,7 @@ in
   # Forced, because asahi's module sets it as well.
   boot.kernelPackages = lib.mkForce (lib.recurseIntoAttrs (linuxPackagesFor kernel));
 
-  # None of finix's storage drivers: this kernel names its own, in the whitelist above.
-  #
-  # With no initrd, `boot.kernel.builtinDrivers` otherwise defaults to every driver finix
-  # knows - ahci, mmc_block, generic nvme, sd_mod, usb_storage, virtio_blk - all hardware
-  # this machine does not have, about 3 MB of image and the initcalls that go with it. Its
-  # nvme_apple entry is not wanted either: it forces NVME_AUTH on, which allnoconfig leaves
-  # with nothing selecting it, so the whitelist would only have to undo it.
+  # The whitelist above names this machine's storage drivers. finix's defaults would add drivers
+  # for hardware it does not have.
   boot.kernel.builtinDrivers = [ ];
 }

@@ -32,8 +32,7 @@ in
     };
   };
 
-  # Nixos anywhere is a fragile fickle thing that needs its own user who has a posix
-  # complient user shell
+  # nixos-anywhere needs its own user with a POSIX shell
   users.users.nixos-anywhere = {
     openssh.authorizedKeys.keyFiles = [
       ../../../secrets/yubikey/yubikey_sshkey_usba.pub

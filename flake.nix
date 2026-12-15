@@ -7,14 +7,11 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
-      # flake-parts only reads `.lib` off this, which nixpkgs provides too — so
-      # point it at ours instead of fetching a separate nixpkgs.lib tree.
+      # flake-parts only reads `.lib`, so use our nixpkgs
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
-    # Deliberately NOT following our nixpkgs: chaotic-nyx's binary cache is built
-    # against their own pinned nixpkgs rev, so letting this follow ours would cause
-    # cache misses and force a from-source kernel build.
+    # not following our nixpkgs: chaotic's binary cache is built against its own pin
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
     agenix = {
@@ -22,9 +19,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Unused: programs/wezterm.nix uses the nixpkgs wezterm — the `package`
-    # override pointing at this fork is commented out there. Re-enable both
-    # together.
+    # unused; re-enable together with the `package` override in programs/wezterm.nix
     # wezterm = {
     #   url = "github:parzivale/wezterm?dir=nix";
     #   inputs.nixpkgs.follows = "nixpkgs";
@@ -55,17 +50,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # For its home-manager module only - niri itself is nixpkgs'; see
-    # src/modules/programs/niri/niri.nix. Its niri and xwayland-satellite sources
-    # are left as its own: they are flake = false, so no nixpkgs comes with them,
-    # and its settings module parses binds.rs out of them.
+    # for its home-manager module only; niri itself comes from nixpkgs
     niri-flake = {
       url = "github:sodiboo/niri-flake";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        # niri-flake only touches nixpkgs-stable in its own checks and cache job
-        # (packages.all-niri-flake-packages) — nothing we consume. Collapse it
-        # rather than locking a third nixpkgs.
+        # only niri-flake's own checks use this; avoids locking a third nixpkgs
         nixpkgs-stable.follows = "nixpkgs";
       };
     };
@@ -81,9 +71,7 @@
       };
     };
 
-    # Unused: services/walker.nix isn't imported by any host (desktop uses
-    # fuzzel). Uncomment both — walker needs elephant to follow — to bring the
-    # launcher back.
+    # unused: services/walker.nix is not imported. Uncomment both to bring walker back.
     # elephant = {
     #   url = "github:abenz1267/elephant";
     #   inputs = {
@@ -138,12 +126,10 @@
 
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
-    # Declares no inputs of its own (it pins nixpkgs through lon for its
-    # formatter only), so there is nothing to make follow ours.
+    # no inputs of its own to follow
     finix.url = "github:ginix-org/ginix";
 
-    # Likewise, and on the branch where its modules name their deps rather than
-    # ginix's old trunk levels - which is what makes them evaluate on it at all.
+    # Likewise. The providers-devices branch, whose modules use ginix's providers.devices.
     community-modules.url = "github:ginix-org/community-modules/providers-devices";
 
     jev-bot = {
@@ -201,13 +187,7 @@
             ...
           }:
           {
-            # Defaults to all of `nixosConfigurations`, and agenix-rekey refuses to
-            # run while any node lacks the agenix module - so the ones without it
-            # have to come out. Which is not the same as "the finix ones": a finix
-            # host importing `secrets` has `age.rekey` like any other, and excluding
-            # it by class meant Cerberus quietly had no secrets rekeyed for it the
-            # moment it moved. What is actually being asked is whether the node has
-            # the module, so that is what this asks.
+            # only nodes with the agenix module: agenix-rekey refuses to run otherwise
             agenix-rekey.nixosConfigurations = lib.filterAttrs (
               _: node: node.config ? age
             ) inputs.self.nixosConfigurations;
