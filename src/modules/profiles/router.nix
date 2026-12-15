@@ -19,9 +19,8 @@
 
       services.nginx.virtualHosts = lib.mkMerge [
         (lib.mkMerge (
-          # `reverseProxy` comes with nginx now rather than with every host, so
-          # a host that runs no web server — or a finix host, which cannot
-          # evaluate the nixos nginx module at all — simply advertises nothing.
+          # `reverseProxy` comes with nginx, so a host without it (including finix hosts, which
+          # cannot evaluate the nixos nginx module) advertises nothing.
           lib.mapAttrsToList (_: nixosCfg: nixosCfg.config.reverseProxy or { }) self.nixosConfigurations
         ))
         rateLimitConfig

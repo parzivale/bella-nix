@@ -1,7 +1,6 @@
 _:
 let
-  # Class-neutral: the driver is a kernel module built against whatever
-  # `boot.kernelPackages` is, and both classes have that option.
+  # built against `boot.kernelPackages`, which both classes have
   driverFor =
     config:
     config.boot.kernelPackages.callPackage (
@@ -36,10 +35,7 @@ let
           substituteInPlace Makefile --replace-fail "modules_install" "INSTALL_MOD_PATH=$out modules_install"
         '';
 
-        # kernelModuleMakeFlags carries CC/LD/AR etc. for this kernel's
-        # toolchain — Cerberus's CachyOS kernel is built with clang/lld,
-        # not gcc, so building without these fails with "gcc: command
-        # not found".
+        # the kernel's toolchain (CC, LD, ...): Cerberus's CachyOS kernel is built with clang
         makeFlags = kernelModuleMakeFlags ++ [
           "BASEDIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}"
         ];
@@ -63,11 +59,8 @@ let
     };
 in
 {
-  # r8169 (in-tree) probes the RTL8126 too and wins the race if not blocked, so
-  # it has to be blacklisted for r8126 to actually bind. That is the only part
-  # that differs: nixos spells it `boot.blacklistedKernelModules`, and finix
-  # keeps it with the thing that reads it - modprobe.d - while accepting the
-  # nixos name as a renamed alias.
+  # r8169 (in-tree) also probes the RTL8126 and wins the race, so it is blacklisted. nixos and
+  # finix spell the blacklist differently.
   flake.modules.nixos.r8126 = {
     imports = [ driver ];
     boot.blacklistedKernelModules = [ "r8169" ];

@@ -1,8 +1,5 @@
 let
-  # Both module sets declare `time.timeZone` and `i18n.*`, so the same
-  # definition serves either class - published under both rather than as one
-  # `generic` module, so each carries its class and the import lists stay
-  # uniform.
+  # The same definition for both classes, published under each so it carries its class.
   localization = {
     time.timeZone = "Europe/Stockholm";
     i18n = {

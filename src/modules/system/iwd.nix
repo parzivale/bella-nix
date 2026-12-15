@@ -3,8 +3,7 @@ _: {
     networking.wireless.iwd = {
       enable = true;
       settings = {
-        # nixpkgs passes upstream's `false` through, and iwd is the only thing
-        # here that would configure the link.
+        # nixpkgs keeps upstream's default (false); iwd configures the link here
         General.EnableNetworkConfiguration = true;
         Network.NameResolvingService = "systemd";
       };
@@ -28,25 +27,16 @@ _: {
   flake.modules.finix.iwd =
     { modules, ... }:
     {
-      # iwd is not part of finix's base system, so the host asks for the module
-      # as well as the service.
+      # iwd is not in finix's base set
       imports = [ modules.iwd ];
 
-      # finix's own module defaults `General.EnableNetworkConfiguration` on for
-      # the same reason the nixos side sets it, so enabling the service is the
-      # whole of the configuration.
+      # finix's module turns on `General.EnableNetworkConfiguration` by default
       services.iwd.enable = true;
 
-      # `Network.NameResolvingService` is chosen from whether this is on -
-      # "systemd" is not an answer available here - and without a resolver iwd
-      # brings a connection up with an address and no dns. Named here rather
-      # than assumed from whatever else the host imports.
+      # iwd uses resolvconf for DNS when it is on; without a resolver, connections get no DNS
       programs.resolvconf.enable = true;
 
-      # The networkd rule on the nixos side has moved rather than disappeared:
-      # iwd configures wireless itself on both classes, so the dhcp client has
-      # to be kept off those interfaces. That guard lives with the client, in
-      # the network module.
+      # dhcpcd is kept off wireless interfaces in the network module, as networkd is on nixos
 
       state.preserve.directories = [
         "/var/lib/iwd"

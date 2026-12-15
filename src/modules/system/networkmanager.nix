@@ -1,8 +1,7 @@
 { inputs, ... }:
 {
-  # NetworkManager for every interface - wired and wifi - with wpa_supplicant as its wifi backend.
-  # In place of iwd for wifi and dhcpcd for wired: one thing owns each interface, which is what
-  # a desktop wants, and it is what nmcli and the applets talk to.
+  # NetworkManager for every interface, with wpa_supplicant for wifi, instead of iwd and dhcpcd:
+  # one owner per interface, which nmcli and applets talk to.
   flake.modules.finix.networkmanager =
     { modules, ... }:
     {
@@ -13,17 +12,15 @@
 
       services.networkmanager.enable = true;
 
-      # NetworkManager leases addresses on the wired interfaces itself, so the dhcpcd the
-      # `network` module runs would be a second client on the same link.
+      # NetworkManager runs its own DHCP on wired interfaces
       services.dhcpcd.enable = false;
 
-      # NetworkManager hands dns to resolvconf when it is on - finix's module picks
-      # `rc-manager=resolvconf` from this - and `network` already enables it; said here too so
-      # this module does not depend on being imported beside that one.
+      # NetworkManager hands DNS to resolvconf when it is on. `network` enables it too; set here so
+      # this module works alone.
       programs.resolvconf.enable = true;
 
-      # saved connections, secrets included, and the leases and state NetworkManager keeps
-      # between boots. Not /var/lib/iwd's networks: those do not carry over and are added again.
+      # saved connections, secrets included, and state between boots. iwd's saved networks do not
+      # carry over.
       state.preserve.directories = [
         "/etc/NetworkManager/system-connections"
         "/var/lib/NetworkManager"

@@ -3,9 +3,8 @@ let
   hostName = "macbook";
   hostKey = ../../hosts/finix/macbook/ssh_host_ed25519_key.pub;
 
-  # What the builder is, said once. `nix.buildMachines` on nixos and
-  # `services.nix-daemon.buildMachines` on finix take the same submodule - the
-  # finix one is a port of it - so the value itself carries over unchanged.
+  # The builder: `nix.buildMachines` (nixos) and `services.nix-daemon.buildMachines` (finix)
+  # take the same submodule.
   machine = sshKey: {
     protocol = "ssh-ng";
     inherit hostName;
@@ -44,13 +43,9 @@ in
     {
       imports = [
         inputs.self.modules.finix.secrets
-        # The client, not sshd: finix had neither an ssh client module nor
-        # `buildMachines` until they were added for this.
+        # the ssh client, for reaching the builder
         modules.ssh
-        # Not `modules.nix-daemon`: that declares the options, and something has
-        # to have turned the daemon on for any of them to be read. On nixos the
-        # daemon is simply there; here it is opted into, and this module is no
-        # use without it.
+        # the nix module enables the daemon, which reads `buildMachines`
         inputs.self.modules.finix.nix
       ];
 

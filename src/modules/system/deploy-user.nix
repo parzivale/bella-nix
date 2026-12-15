@@ -1,38 +1,30 @@
 { lib, ... }:
 let
-  # The one path sudoers has to name. deploy-rs prefixes its `sudo` setting
-  # verbatim to every privileged command it sends, so pointing that setting
-  # here is all it takes to turn four store-path-globbed rules into one rule
-  # about a fixed path. /run/current-system/sw/bin survives a generation
-  # change; a store path does not.
+  # The path sudoers names. deploy-rs prefixes its `sudo` setting to every privileged command, so
+  # it points here. /run/current-system/sw/bin survives a generation change; a store path does
+  # not.
   wrapper = "/run/current-system/sw/bin/deploy-activate";
 
-  # Trailing newline and all, as `readFile` gives it. It is passed to nix as a
-  # single `--option` value, where the newline would be part of the key.
+  # without the trailing newline, which would become part of the `--option` value
   deployKey = lib.removeSuffix "\n" (
     builtins.readFile ../../secrets/master/nix-deploy/deploy-key.pub
   );
 
-  # deploy-rs sends exactly four privileged commands, built in src/deploy.rs by
-  # build_activate_command, build_wait_command, build_revoke_command and
-  # confirm_profile. Each is `<sudo setting> <user> <command>`, so this script
-  # sees `root` followed by one of:
+  # deploy-rs sends four privileged commands (src/deploy.rs: build_activate_command,
+  # build_wait_command, build_revoke_command, confirm_profile), each as
+  # `<sudo setting> <user> <command>`. So this script sees `root` followed by one of:
   #
   #   <closure>/activate-rs [globals] activate <closure> <profile> --temp-path P [--confirm-timeout N] [flags]
   #   <closure>/activate-rs [globals] wait <closure> --temp-path P [--activation-timeout N]
   #   <closure>/activate-rs [globals] revoke <profile>
   #   rm <temp-path>/deploy-rs-canary-<closure hash>
   #
-  # It parses those and rebuilds them, rather than forwarding what it was
-  # handed. Forwarding would make it a root shell: it runs under a sudoers rule
-  # with a wildcard for arguments, so the argument checking *is* the rule. The
-  # arguments that matter are the ones activate-rs turns into paths it writes
-  # as root - --log-dir, --profile-path, --profile-user/--profile-name - and
-  # the `closure` positional, which deploy-rs always sets to the closure the
-  # binary came from but which nothing forces to match.
+  # It parses and rebuilds them rather than forwarding them: it runs under a sudoers rule with a
+  # wildcard, so the argument checks are the rule. The checked arguments are the paths
+  # activate-rs writes as root (--log-dir, --profile-path, --profile-user/--profile-name) and the
+  # `closure` positional, which nothing forces to match the binary's closure.
   #
-  # Upgrading deploy-rs means re-reading those four builders: a new argument
-  # arrives here as a refusal, not as a silent pass-through.
+  # After upgrading deploy-rs, re-read those four functions: a new argument is refused here.
   script =
     pkgs: nix:
     pkgs.writeShellApplication {
@@ -192,19 +184,13 @@ in
         {
           users = [ config.constants.username ];
 
-          # Otherwise `ALL:ALL`, which is what NixOS defaults to and which lets
-          # this be run as any user - wider than deploy-rs ever asks for, since
-          # it only ever sends `root`. The finix rule says the same thing
-          # through `providers.privileges`, which defaults to root already.
+          # deploy-rs only asks for root; the NixOS default, ALL:ALL, allows any user
           runAs = "root";
 
           commands = [
             {
-              # A wildcard for the arguments is safe here only because the
-              # wrapper refuses anything it does not recognise. sudoers matches
-              # arguments as one concatenated string, so a `*` crosses word
-              # boundaries - which is exactly why the rules this replaces had
-              # to be written as anchored regexes.
+              # The wildcard is safe only because the wrapper refuses anything it does not
+              # recognise: sudoers matches the arguments as one string, so `*` crosses words.
               command = "${wrapper} *";
               options = [ "NOPASSWD" ];
             }
@@ -221,19 +207,13 @@ in
       ...
     }:
     {
-      # `services.nix-daemon` for the same reason `signed-nix` imports it: on
-      # finix the option only exists where the module is pulled in, and the
-      # wrapper wants the nix the daemon is actually running.
+      # for `services.nix-daemon.package`, the nix the daemon runs
       imports = [ modules.nix-daemon ];
 
       environment.systemPackages = [ (script pkgs config.services.nix-daemon.package) ];
 
-      # `providers.privileges` rather than `security.sudo`: finix has a
-      # contract for "let this user run that as root", implemented by either
-      # sudo or doas, and a host picks which. `command` and `args` pass through
-      # verbatim, so the `*` means what it means to sudoers and matches
-      # literally under doas - a host on the doas backend finds out by the rule
-      # not matching.
+      # `providers.privileges`, applied by the host's sudo or doas backend. The `*` is a sudoers
+      # wildcard; under doas it matches literally, so the rule would not match.
       providers.privileges.rules = [
         {
           command = wrapper;

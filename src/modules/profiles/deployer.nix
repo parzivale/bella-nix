@@ -1,7 +1,6 @@
 { inputs, ... }:
 let
-  # A machine deployments are driven from. The only thing that makes one is
-  # having the working copies, so that is all this says.
+  # A machine deployments run from: it has the working copies.
   deployer =
     { config, ... }:
     let
@@ -19,13 +18,9 @@ let
     };
 in
 {
-  # `signed-nix` lives here, and on `remote-builder`, rather than on
-  # `deployable`. `secret-key-files` signs *locally-built* paths, so a target
-  # that holds the deploy key stamps whatever its own users build with the one
-  # signature the fleet trusts - which leaves a signature saying nothing about
-  # where a closure came from. Only machines that produce closures for others
-  # hold the key; every machine trusts it, through `trusted-public-keys` in
-  # `nix`. That is what makes the check in `deploy-user` mean something.
+  # `signed-nix` is here and on `remote-builder`, not on `deployable`: the key signs locally built
+  # paths, so only machines that build for others hold it. Every machine trusts it (`nix`), which
+  # is what `deploy-user` checks.
   flake.modules.nixos.deployer = {
     imports = [
       deployer

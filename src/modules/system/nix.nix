@@ -1,6 +1,5 @@
 let
-  # The same answers either way: where to fetch from, what to trust, how the
-  # daemon should behave. Only the option paths differ.
+  # shared by both classes; only the option paths differ
   substituters = [
     "https://cache.nixos.org"
     "https://nix-community.cachix.org"
@@ -16,10 +15,7 @@ let
 
   settings = {
     download-buffer-size = 268435456;
-    # A list rather than the whitespace-separated string this was: nixpkgs'
-    # `nix.settings.experimental-features` is `listOf str` now, and the coercion
-    # from a string is gone. finix's freeform `configType` takes either and
-    # renders a list with `toString`, so the nix.conf line is the same on both.
+    # a list: nixpkgs requires one, and finix renders it the same
     experimental-features = [
       "nix-command"
       "flakes"
@@ -37,22 +33,9 @@ in
       ...
     }:
     {
-      # A merging seam in front of `nixpkgs.config.permittedInsecurePackages`,
-      # because that option cannot take two definitions. `nixpkgs.config` is an
-      # opaque type whose merge is `recursiveUpdate`, so a list under it is
-      # replaced rather than concatenated: the second module to name an insecure
-      # package silently unpermits the first one's, and nothing says so - the
-      # error that comes back names the package whose entry lost, which looks
-      # like the entry was never written.
-      #
-      # Two modules want one each now - the Discord bridge's olm and kanidm's own
-      # EOL pin - so they write here and this assembles them, the same shape as
-      # `reverseProxy` being declared once and written by whoever has a vhost.
-      #
-      # A definition here must not be computed from `pkgs`: this is read while
-      # the package set is being constructed, so anything reaching back into it
-      # closes a loop. Package *names* are what this takes, which is what
-      # nixpkgs matches against anyway.
+      # A mergeable front for `nixpkgs.config.permittedInsecurePackages`, which replaces rather
+      # than merges between modules. Takes package names, not packages: it is read while pkgs is
+      # being built.
       options.permittedInsecurePackages = lib.mkOption {
         type = with lib.types; listOf str;
         default = [ ];
@@ -103,15 +86,12 @@ in
         package = pkgs.nixVersions.latest;
 
         settings = settings // {
-          # `nix.optimise` on the nixos side, which is a timer running
-          # `nix-store --optimise`. The daemon can do it as it writes instead,
-          # which is the closest thing finix has and arguably the better one.
+          # the daemon deduplicates as it writes, instead of nixos's `nix.optimise` timer
           auto-optimise-store = true;
         };
       };
 
-      # `nix.gc` over there. The interval takes the same words; the flags that
-      # were `options` are a list here.
+      # weekly garbage collection, as `nix.gc` on nixos
       services.nix-collect-garbage = {
         enable = true;
         interval = "weekly";

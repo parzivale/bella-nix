@@ -1,8 +1,6 @@
 { inputs, ... }:
 let
-  # The same list either way - each of these publishes both classes, so the
-  # profile is the set of names and the class is which namespace they come from.
-  # The comments say what each group is for rather than what it contains.
+  # The same names for both classes; each module publishes both.
   modules = [
     "localization"
     "stylix"
