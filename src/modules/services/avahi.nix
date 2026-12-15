@@ -32,14 +32,7 @@
         };
       };
 
-      # `nssmdns4` has no counterpart. On NixOS it adds `mdns4_minimal` to
-      # nsswitch through `system.nssModules`/`system.nssDatabases`; finix writes
-      # /etc/nsswitch.conf as literal text in its environment module with no
-      # option to extend it, so the only way in would be an `mkForce` rewrite of
-      # the whole file from here.
-      #
-      # So avahi advertises this host and resolves through its own tooling, but
-      # glibc will not resolve .local names. Worth an nsswitch option upstream
-      # before any finix host of mine needs mdns resolution.
+      # No `nssmdns4`: finix's /etc/nsswitch.conf has no option to extend it. avahi advertises
+      # the host, but glibc does not resolve .local names.
     };
 }

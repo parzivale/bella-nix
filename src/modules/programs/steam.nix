@@ -10,9 +10,8 @@ let
   #
   #   gamescope-run -F fsr -w 1920 -h 1080 -- <command>
   #
-  # `gamescope` and `niri` are looked up on PATH, which steam's FHS sandbox
-  # inherits from the host - so a setcap gamescope in /run/wrappers wins, and
-  # nothing here assumes niri is installed.
+  # `gamescope` and `niri` come from PATH, which steam's sandbox inherits, so a setcap
+  # gamescope in /run/wrappers wins. niri is optional.
   gamescope-run =
     pkgs:
     pkgs.writers.writeNuBin "gamescope-run" ''
@@ -42,9 +41,7 @@ let
         let extra = if $split == null { [] } else { $rest | take $split }
         let game = if $split == null { $rest } else { $rest | skip ($split + 1) }
 
-        # Already inside gamescope - launched by the launch shell with an old
-        # `gamescope-run %command%` still in the game's launch options, or from
-        # a gamescope session - so run the command as it is.
+        # already inside gamescope: run the command as it is
         if ($env.GAMESCOPE_WAYLAND_DISPLAY? | is-not-empty) {
           exec ($game | first) ...($game | skip 1)
         }
@@ -55,11 +52,8 @@ let
           wl-output-mode
         }
 
-        # No --expose-wayland: games reach gamescope over X11, through its own
-        # Xwayland, which is the path it is built around. Its Wayland server
-        # lacks wl_subcompositor and wp_viewporter, both of which winewayland
-        # requires, so a Proton told to use Wayland there gets no display
-        # driver at all.
+        # No --expose-wayland: gamescope's Wayland server lacks protocols winewayland needs, so
+        # games use X11 through its Xwayland.
         (^gamescope -f
           -W $mode.width -H $mode.height -r ($mode.refresh | math round)
           ...$extra
@@ -67,35 +61,18 @@ let
       }
     '';
 
-  # Every game, in order, outermost first: given the rest of the chain and then
-  # the game's command line as arguments, each `exec`s the rest. The command
-  # line already carries the game's own launch options, so this puts every game
-  # in gamescope without touching any of them. On finix this list is
-  # `programs.steam.gameWrappers`; on nixos `launchShell` below runs it.
+  # The wrappers every game runs through, outermost first. Each `exec`s the rest with the
+  # game's command line, launch options included. On finix this is `programs.steam.gameWrappers`;
+  # on nixos `launchShell` below runs it.
   #
-  # gamemode is asked for first, for the wrapper's own PID, rather than by
-  # preloading libgamemodeauto with gamemoderun. The preload is inherited into
-  # Steam's runtime container, where the library path it carries does not exist,
-  # so every process in there failed to dlopen libgamemode.so. Steam's FHS
-  # sandbox shares the host's PID namespace, so the daemon sees the real PID,
-  # and the wrappers exec down to gamescope-run, so that PID lives exactly as
-  # long as the game and gamemode's reaper ends it when the game does. It has to
-  # come before gamescope, which starts the game as a child rather than becoming
-  # it. Renice and ioprio land on that process rather than the game's own; the
-  # governor, GPU and screensaver settings are system-wide and unaffected.
+  # gamemode registers the wrapper's own PID, not through gamemoderun's preload, which fails
+  # inside Steam's runtime container. It comes before gamescope, which runs the game as a child.
   #
-  # Opting out of gamescope is by app ID because anything set in launch options
-  # is only evaluated inside the command line, after this has already decided.
-  # An opted-out game that wants gamescope with flags of its own can still say
-  # `gamescope-run -F fsr -- %command%` in its launch options.
+  # Opting out of gamescope is by app ID, since launch options are evaluated after this. Opted-out
+  # games run on the desktop compositor and get Proton's Wayland driver.
   #
-  # An opted-out game runs straight on the desktop compositor, so it is the one
-  # place Proton's native Wayland driver has something to talk to; it is set
-  # there and nowhere else, so nothing inside gamescope ever sees it.
-  #
-  # `gamescopeFlags` maps an app ID to extra gamescope flags for that game. On
-  # finix it comes from `apps.<name>.gamescope.flags`; nixpkgs' module has no
-  # `apps`, so on nixos it is empty.
+  # `gamescopeFlags` maps an app ID to extra gamescope flags: `apps.<name>.gamescope.flags` on
+  # finix, empty on nixos.
   gameWrappers = pkgs: gamescopeFlags: [
     (pkgs.writeShellScript "steam-gamemode" ''
       ${pkgs.gamemode}/bin/gamemoded -r$$ >/dev/null 2>&1
@@ -122,23 +99,18 @@ let
     '')
   ];
 
-  # nixpkgs' steam module has no `gameWrappers`, so on nixos the launch shell is
-  # written here, as community-modules writes it on finix. With
-  # STEAM_GAME_LAUNCH_SHELL set, steam runs `$STEAM_GAME_LAUNCH_SHELL "<command
-  # line>"` instead of `/bin/sh -c "<command line>"`, with no `-c`. That flag is
-  # only added on the /bin/sh path (steamclient.so, around the getenv), so the
-  # command line arrives here as `$1` and the `-c` is ours to supply.
+  # nixpkgs' steam module has no `gameWrappers`, so on nixos the launch shell is written here.
+  # Steam runs `$STEAM_GAME_LAUNCH_SHELL "<command line>"` without `-c`, so the command line
+  # arrives as `$1`.
   launchShell =
     pkgs:
     pkgs.writeShellScript "steam-game-launch-shell" ''
       exec ${pkgs.lib.concatStringsSep " " (gameWrappers pkgs { })} /bin/sh -c "$1"
     '';
 
-  # Library art for non-Steam games, cut from whatever the game's own site or
-  # launcher has. Each kind has a fixed shape - grid 600x900, wide 920x430,
-  # hero 1920x620 - so the source is scaled to cover it and cropped from the
-  # middle, with `over`, a logo say, laid on top. With no size it is only made a
-  # PNG.
+  # Library art for non-Steam games: grid 600x900, wide 920x430, hero 1920x620. The source
+  # is scaled to cover and cropped from the middle, with `over` (e.g. a logo) on top. With no
+  # size it is only converted to PNG.
   steamArt =
     pkgs:
     {
@@ -196,10 +168,8 @@ in
         ];
       };
 
-      # Every game is nested in gamescope through the launch shell above.
-      # Resolution and refresh rate differ per output, so they are found at
-      # launch rather than set in `args`. `gamescope-run` stays on PATH for
-      # opted-out games that want it with flags of their own.
+      # Every game runs in gamescope through the launch shell above, at the size and refresh rate
+      # found at launch. `gamescope-run` stays on PATH for opted-out games.
       programs.gamescope.enable = true;
       environment.systemPackages = [ (gamescope-run pkgs) ];
 
@@ -379,16 +349,13 @@ in
             };
           };
 
-          # HoYoPlay, HoYoverse's launcher, installed from Genshin's installer. Genshin, and
-          # any other HoYoverse game added in it, is downloaded into this same prefix and
-          # started from it. Its files sit in a folder named for its version, so this is
-          # the launcher stub at the top, which stays put across updates. The attribute
-          # name is the prefix's directory, so renaming it orphans the install.
+          # HoYoPlay, installed from Genshin's installer. Games added in it share this prefix.
+          # The path is the launcher stub, which stays put across updates. Renaming the attribute
+          # orphans the install, since it names the prefix directory.
           hoyoplay = {
             shortcut.appName = "HoYoPlay";
             compatTool = "GE-Proton";
-            # Empty rather than unset: an unset option leaves Steam's last value in place,
-            # and this was carrying PROTON_LOG from debugging Genshin's crashes.
+            # empty, not unset: an unset option keeps Steam's last value
             launchOptions = "";
             installer = {
               url = "https://download-porter.hoyoverse.com/download-porter/2026/10/13/GenshinImpact_install_20260924_hoyoverse.exe";
@@ -423,11 +390,8 @@ in
         };
       };
 
-      # No `remotePlay.openFirewall` or `dedicatedServer.openFirewall`: the
-      # community module has neither, and finix's firewall takes port numbers
-      # rather than a service saying "mine". Opening them means naming steam's
-      # ports here, which is nixpkgs' knowledge rather than mine, so a finix
-      # host wanting remote play says so deliberately.
+      # No `remotePlay.openFirewall` or `dedicatedServer.openFirewall`: the community module has
+      # neither, so a finix host wanting remote play opens steam's ports itself.
 
       # Every game in gamescope, as on NixOS. The option comes in with
       # community-modules' steam module, which imports its gamescope module.

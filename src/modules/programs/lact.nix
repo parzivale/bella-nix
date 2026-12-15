@@ -5,9 +5,8 @@ _: {
     state.preserve.directories = [ "/etc/lact" ];
   };
 
-  # finix had no lact; the module is there now, so what is left here is the same
-  # two lines. /etc/lact is preserved rather than `settings` being set, so the
-  # daemon keeps ownership of the file and the GUI can still write it.
+  # /etc/lact is preserved rather than `settings` set, so the daemon owns the file and the GUI
+  # can write it.
   flake.modules.finix.lact =
     { modules, ... }:
     {

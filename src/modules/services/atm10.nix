@@ -34,9 +34,7 @@
 
         servers.atm10 = {
           enable = true;
-          # ATM10 requires Java 21; nixpkgs' generic jre_headless (the
-          # neoforge-servers package's default) has since moved to a newer
-          # major version that FML/Mixin's bytecode transforms silently choke on.
+          # ATM10 needs Java 21; nixpkgs' default jre_headless is newer and breaks its mixins.
           package = pkgs.neoforgeServers.neoforge-1_21_1-21_1_249.override {
             jre_headless = pkgs.jdk21_headless;
           };
@@ -69,12 +67,9 @@
             datapacks = "${atm10ServerFiles}/datapacks";
           };
 
-          # Mods rewrite these at runtime, so they need to be writable; reset
-          # to the modpack's shipped versions on every restart. mods/ also
-          # needs to be writable, not just symlinked read-only into the Nix
-          # store: crash_assistant's JarJar-nested mixin config fails to load
-          # ("invalid or could not be read") when mods/ isn't a real,
-          # writable directory (confirmed by reproducing outside of Nix).
+          # Mods rewrite these at runtime, so they are writable copies, reset to the modpack's
+          # versions on every restart. mods/ must be a real writable directory too, or
+          # crash_assistant's mixin config fails to load.
           files = {
             mods = "${atm10ServerFiles}/mods";
             config = "${atm10ServerFiles}/config";
@@ -102,10 +97,8 @@
         ];
       };
 
-      # The whole /srv/minecraft tree is one preservation mount shared by
-      # every nix-minecraft server on this host; declaring a nested mount at
-      # /srv/minecraft/atm10 conflicts with it (can't unmount a parent while
-      # a child mount is nested inside it).
+      # /srv/minecraft is one preservation mount for every server on this host; a nested mount at
+      # /srv/minecraft/atm10 would conflict with it.
       state.preserve.directories = [ "/srv/minecraft" ];
     };
 }

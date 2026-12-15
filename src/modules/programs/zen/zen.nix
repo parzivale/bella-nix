@@ -1,9 +1,6 @@
 { inputs, ... }:
 let
-  # One body for both classes: the only thing that differed was
-  # `home-manager.sharedModules`, which the community module has no equivalent
-  # for - and with a single user there was nothing to share it with anyway, so
-  # the browser's own module is named in this user's imports on both.
+  # One body for both classes; the browser's module is in this user's imports on both.
   zen =
     homeManager:
     { config, ... }:

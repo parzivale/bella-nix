@@ -52,11 +52,8 @@
               configureParent = true;
               inInitrd = true;
 
-              # preservation defaults a file to 0644, and its tmpfiles `f` rule applies that to
-              # the file whether or not it created it - so the default does not merely miss a
-              # private key's mode, it overwrites a correct one on every boot. sshd then refuses
-              # to load it ("Permissions 0644 ... are too open") and exits with no host keys at
-              # all, which is how this was found.
+              # 0600: preservation defaults files to 0644 and resets the mode every boot, and
+              # sshd refuses a readable key.
               mode = "0600";
             }
             {
@@ -71,8 +68,7 @@
               inInitrd = true;
               configureParent = true;
 
-              # 0600 for the same reason as the host key above: systemd creates the seed that
-              # way and a readable one is worth less than no seed at all.
+              # 0600, as for the host key: a readable seed is worse than none
               mode = "0600";
             }
           ]
@@ -103,11 +99,8 @@
           ++ config.state.preserve.directories;
 
           files = [
-            # The machine's identity. NixOS keeps it at /etc/machine-id; here
-            # dbus generates it with `dbus-uuidgen --ensure` and /etc/machine-id
-            # is a tmpfiles symlink to this, recreated every boot - so this is
-            # the file worth keeping, and preserving the symlink would keep
-            # nothing.
+            # The machine id. dbus generates it here, and /etc/machine-id is a tmpfiles symlink
+            # to this file.
             "/var/lib/dbus/machine-id"
           ]
           ++ config.state.preserve.files;
@@ -118,20 +111,13 @@
         };
       };
 
-      # With no initrd the preserved state is put in place by units, while others are already
-      # starting, so whatever uses it has to wait for them by name. With an initrd
-      # `preservation.units` is empty: stage 1 has done it all before any unit runs, and this
-      # adds nothing.
+      # Without an initrd, preserved state is put in place by units while others start, so its
+      # users wait for them by name: `state.preserve.units`, plus syslogd (/var/log), dbus (the
+      # machine id), the greeter and home-manager activation (home directories). With an initrd
+      # this is empty.
       #
-      # Who waits is `state.preserve.units` - named by the module that declared the state - plus
-      # the baseline above: syslogd writes /var/log, and dbus reads the machine id. Home
-      # directories are read by the session, so a user's state holds back its entry points: the
-      # greeter, and home-manager's activation.
-      #
-      # Each name is checked against the option that creates its unit, not with
-      # `providers.services.lib.present`: that reads the unit set this is adding to, so the set's
-      # names would depend on themselves. Names in `state.preserve.units` are trusted for the
-      # same reason - a module names only units it enables.
+      # Names are checked against the option that creates each unit, not with `lib.present`,
+      # which would make the unit set depend on itself.
       providers.services.units =
         let
           users = lib.attrNames config.state.preserve.users;
@@ -152,9 +138,7 @@
           })
         );
 
-      # Nothing corresponds to the nixos side's initrd systemd or its
-      # machine-id-commit override: both are systemd putting its own state in
-      # order, and the ssh host key is preserved by the openssh module, which
-      # is where the path it uses is decided.
+      # No counterpart to the nixos side's initrd systemd or machine-id-commit, which are
+      # systemd's. The ssh host key is preserved by the openssh module.
     };
 }

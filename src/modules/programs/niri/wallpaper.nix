@@ -55,17 +55,9 @@
       };
     };
 
-  # The two daemons again, as session units. What moves is not just the spelling:
-  # the nixos units set the image with `ExecStartPost`, a second command run once
-  # the first has started, and a unit here has one command. So each is a script
-  # which arranges the image and then becomes the daemon.
-  #
-  # That ordering is deliberate rather than incidental. It makes the unit
-  # self-contained, and self-contained is what makes a restart mean something:
-  # kill the daemon, the supervisor starts it again, and the wallpaper comes back
-  # with it. `providers.services` has no portable start/stop/restart - unlike
-  # `providers.privileges`, which does expose its command - so "restart this"
-  # cannot be said from a script without naming finit. Killing it can.
+  # The two daemons as session units. A unit has one command, so each is a script that sets the
+  # image, then execs the daemon. Killing it brings the wallpaper back when the supervisor
+  # restarts it; the contract has no restart command.
   flake.modules.finix.niri =
     { pkgs, config, ... }:
     let
@@ -75,9 +67,8 @@
         ${pkgs.imagemagick}/bin/magick "${image}" -blur 0x8 $out
       '';
 
-      # `-n <name>` is how awww distinguishes its instances, so it is also how the
-      # image is aimed at one. The wait is the ExecStartPost's, kept: `awww img`
-      # before the daemon answers is an error rather than a retry.
+      # `-n <name>` picks the awww instance. The wait is needed: `awww img` fails before the
+      # daemon answers.
       daemon =
         { name, wallpaper }:
         pkgs.writeShellScript "awww-${name}" ''
@@ -94,11 +85,8 @@
             exec ${pkgs.awww}/bin/awww img -t none $instance ${wallpaper}
           ) &
 
-          # awww on the daemon's own PATH, which is what e446ade gave the nixos unit and the port
-          # to a script dropped. When an output is configured again - which is what resume does -
-          # the daemon clears its surface and redraws by running `sh -c "exec awww img ..."`,
-          # a bare `awww`. With none on PATH that fails, the daemon carries on, and the output
-          # is left showing nothing.
+          # awww on the daemon's PATH: it redraws by running `sh -c "exec awww img ..."` when an
+          # output is reconfigured, e.g. on resume
           export PATH=${pkgs.awww}/bin:$PATH
 
           exec ${pkgs.awww}/bin/awww-daemon $instance

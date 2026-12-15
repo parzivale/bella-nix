@@ -4,8 +4,7 @@
     services.printing = {
       enable = true;
 
-      # cups-browsed discovers printers over the network and adds them behind
-      # your back; avahi already advertises what this host shares.
+      # cups-browsed adds network printers automatically; avahi already advertises this host's.
       browsed.enable = false;
 
       drivers = [ ];

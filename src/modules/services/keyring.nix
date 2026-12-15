@@ -43,10 +43,7 @@ in
       # it sets up a wrapper, registers the dbus services and the portal.
       programs.gnome-keyring.enable = true;
 
-      # Nothing corresponds to `enableGnomeKeyring` on the pam services. On
-      # NixOS that inserts pam_gnome_keyring into login and greetd, which is
-      # what unlocks the keyring with the login password; finix's pam module
-      # has no such switch, so the keyring will want unlocking by hand until
-      # that exists upstream.
+      # No `enableGnomeKeyring` for pam: finix's pam module has no such switch, so the keyring
+      # is unlocked by hand.
     };
 }

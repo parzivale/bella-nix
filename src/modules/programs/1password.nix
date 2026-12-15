@@ -32,7 +32,7 @@ in
       };
     };
 
-  # finix had neither module; both are there now and say the same two things.
+  # the same on both classes
   flake.modules.finix._1password =
     {
       config,

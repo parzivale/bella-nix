@@ -71,25 +71,10 @@ in
         inputs.agenix-rekey.nixosModules.default
       ];
 
-      # No secrets in a virtual machine, and nothing stalling because of it.
-      #
-      # A machine's secrets are encrypted to that machine's ssh host key. A VM built from its
-      # configuration generates a fresh key on first boot and so cannot decrypt any of them, and
-      # it should not be handed the real one: the store is world readable.
-      #
-      # The way that failed is the point. `agenix-install-secrets` exited 1, its readiness
-      # companion waited for a success which was never coming, and since the unit was attached
-      # to `sysinit` the whole trunk stopped behind it. The machine booted to nothing, silently.
-      # There is no trunk now, but everything reading a secret still requires this unit.
-      #
-      # Emptying `age.secrets` is not the answer: the set is read at evaluation time all over the
-      # configuration - `config.age.secrets.tailscale_token.path` and friends - so removing it
-      # breaks the build rather than the boot. The secrets stay declared; what changes is that
-      # the unit which cannot succeed is replaced by one which says so and does.
-      #
-      # What this costs, stated plainly: no decrypted secret exists in the VM. Anything reading
-      # one fails where it reads it, which is a legible place to fail, instead of before the
-      # machine has finished starting.
+      # No secrets in a VM: they are encrypted to the real host key, which a VM does not have and
+      # must not be given (the store is world-readable). The install unit is replaced by one that
+      # succeeds, so units requiring it still start, and reading a secret fails where it is read.
+      # `age.secrets` stays declared, since its paths are used at evaluation.
       virtualisation.vmVariant.providers.services.units.agenix-install-secrets.type.oneshot.command =
         lib.mkForce (
           toString (
@@ -99,12 +84,9 @@ in
           )
         );
 
-      # `age.identityPaths` is left alone: the community module reads it from
-      # `services.openssh.settings.HostKey`, which our openssh module pins to
-      # /etc/ssh/ssh_host_ed25519_key on this class too.
-      #
-      # That key is preserved state, so decrypting before it is in place decrypts with nothing.
-      # Said here as well as through `ssh-keygen`, which only covers it while openssh is on.
+      # `age.identityPaths` comes from `services.openssh.settings.HostKey`, which our openssh
+      # module pins. The key is preserved state, so it must be in place before decrypting, even
+      # with openssh off.
       state.preserve.units = [ "agenix-install-secrets" ];
     };
 }

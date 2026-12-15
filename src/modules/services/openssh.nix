@@ -63,21 +63,16 @@
         };
       };
 
-      # No `generateHostKeys`/`hostKeys` here: finix generates the key in its own
-      # unit, and `hostKeyPath` above is the whole of saying where.
+      # No `generateHostKeys`/`hostKeys`: finix generates the key, at `hostKeyPath`.
       #
-      # An attrset rather than the bare path, for the mode. preservation defaults a file to
-      # 0644 and its tmpfiles `f` rule applies that mode to the file whether or not it created
-      # it - so a bare path here does not merely leave a private key's mode unsaid, it forces it
-      # world readable on every boot. sshd refuses such a key outright ("Permissions 0644 ...
-      # are too open") and exits having loaded none, which is what this was doing.
-      # ssh-keygen most of all: started before the key is in place, it finds none and generates
-      # a new one, which the preserved key is then mounted over - or, worse, not.
+      # Wait for the preserved key, or ssh-keygen generates a new one.
       state.preserve.units = [
         "ssh-keygen"
         "sshd"
       ];
 
+      # with a mode: preservation would otherwise reset the key to 0644 every boot, and sshd
+      # refuses a readable key
       state.preserve.files = [
         {
           file = "/etc/ssh/ssh_host_ed25519_key";

@@ -68,16 +68,10 @@ in
     # /var/lib/tailscale, preserved by `tailnet` above, is the node's identity
     state.preserve.units = [ "tailscaled" ];
 
-    # Not in a virtual machine. `tailscale up` needs the auth key, which is a secret, and a VM
-    # has none - see the note in `secrets`. With the agenix unit gone this one would be left
-    # requiring something which will never be ready, which is a branch of the graph that waits
-    # for ever rather than one that fails.
-    #
-    # The daemon still runs. What does not happen is joining the tailnet, which a throwaway
-    # machine has no business doing under this host's identity anyway.
+    # Not in a VM: `tailscale up` needs the auth key, a secret a VM does not have (see
+    # `secrets`). The daemon still runs; it does not join the tailnet.
     virtualisation.vmVariant.providers.services.units.tailscale-up.enable = false;
 
-    # Nothing corresponds to the nginx ordering: that host runs nginx behind
-    # the tailnet on nixos, and no finix host of mine serves anything yet.
+    # No nginx ordering: no finix host serves anything behind the tailnet yet.
   };
 }

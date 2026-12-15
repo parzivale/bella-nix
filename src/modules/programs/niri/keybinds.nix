@@ -14,9 +14,7 @@
       ];
 
       programs.niri.settings.binds = lib.mkMerge [
-        # Whatever asked for a chord without naming a compositor. Everything in
-        # the second set is niri describing itself - focus, resize, workspaces -
-        # and stays here; these are other modules saying "press this, run that".
+        # chords other modules ask for, without naming a compositor; niri's own binds follow
         (lib.mapAttrs (_: argv: { action.spawn = argv; }) osConfig.state.keybinds)
 
         (with config.lib.niri.actions; {
