@@ -295,11 +295,11 @@
     },
     "finix": {
       "locked": {
-        "lastModified": 1797289023,
-        "narHash": "sha256-YLiaJPi2OuVMSBdI1SQNM5mYZWmCSdAvS5Ml3VH00U0=",
+        "lastModified": 1797337508,
+        "narHash": "sha256-qcN0woIWhZ90YJWw3ebGuZfBp16rqrI77EocglGb3xg=",
         "owner": "ginix-org",
         "repo": "ginix",
-        "rev": "12cc52d875b4248da08853ef92231f9cff51ecb6",
+        "rev": "4e4f31972784f00d0ecfdf8d5801e218a6732172",
         "type": "github"
       },
       "original": {
