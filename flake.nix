@@ -140,7 +140,7 @@
 
     # Declares no inputs of its own (it pins nixpkgs through lon for its
     # formatter only), so there is nothing to make follow ours.
-    finix.url = "github:ginix-org/ginix/providers-init";
+    finix.url = "github:ginix-org/ginix";
 
     # Likewise, and on the branch where its modules name their deps rather than
     # ginix's old trunk levels - which is what makes them evaluate on it at all.

@@ -304,7 +304,6 @@
       },
       "original": {
         "owner": "ginix-org",
-        "ref": "providers-init",
         "repo": "ginix",
         "type": "github"
       }
