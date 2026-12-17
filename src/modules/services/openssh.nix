@@ -64,12 +64,6 @@
       };
 
       # No `generateHostKeys`/`hostKeys`: finix generates the key, at `hostKeyPath`.
-      #
-      # Wait for the preserved key, or ssh-keygen generates a new one.
-      state.preserve.units = [
-        "ssh-keygen"
-        "sshd"
-      ];
 
       # with a mode: preservation would otherwise reset the key to 0644 every boot, and sshd
       # refuses a readable key

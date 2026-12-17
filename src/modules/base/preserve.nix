@@ -15,13 +15,6 @@
         directories = entries;
         files = entries;
 
-        # Units that use the state above, declared with it. An implementation that sets up the state
-        # while units run (finix without an initrd) orders them after it.
-        units = lib.mkOption {
-          type = with lib.types; listOf str;
-          default = [ ];
-        };
-
         users = lib.mkOption {
           type = lib.types.attrsOf (
             lib.types.submodule {

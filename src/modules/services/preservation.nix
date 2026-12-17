@@ -111,33 +111,6 @@
         };
       };
 
-      # Without an initrd, preserved state is put in place by units while others start, so its
-      # users wait for them by name: `state.preserve.units`, plus syslogd (/var/log), dbus (the
-      # machine id), the greeter and home-manager activation (home directories). With an initrd
-      # this is empty.
-      #
-      # Names are checked against the option that creates each unit, not with `lib.present`,
-      # which would make the unit set depend on itself.
-      providers.services.units =
-        let
-          users = lib.attrNames config.state.preserve.users;
-
-          waiting = lib.unique (
-            lib.optional config.services.sysklogd.enable "syslogd"
-            ++ lib.optional config.services.dbus.enable "dbus"
-            ++ lib.optional (users != [ ] && config.services.greetd.enable or false) "greetd"
-            ++ map (user: "hm-activate-${user}") (
-              lib.filter (user: config.home-manager.users or { } ? ${user}) users
-            )
-            ++ config.state.preserve.units
-          );
-        in
-        lib.mkIf (config.preservation.units != [ ]) (
-          lib.genAttrs waiting (_: {
-            requires = config.preservation.units;
-          })
-        );
-
       # No counterpart to the nixos side's initrd systemd or machine-id-commit, which are
       # systemd's. The ssh host key is preserved by the openssh module.
     };

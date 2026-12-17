@@ -84,9 +84,5 @@ in
           )
         );
 
-      # `age.identityPaths` comes from `services.openssh.settings.HostKey`, which our openssh
-      # module pins. The key is preserved state, so it must be in place before decrypting, even
-      # with openssh off.
-      state.preserve.units = [ "agenix-install-secrets" ];
     };
 }

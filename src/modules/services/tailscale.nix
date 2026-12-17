@@ -65,9 +65,6 @@ in
       tailscale-up.requires = [ "agenix-install-secrets" ];
     };
 
-    # /var/lib/tailscale, preserved by `tailnet` above, is the node's identity
-    state.preserve.units = [ "tailscaled" ];
-
     # Not in a VM: `tailscale up` needs the auth key, a secret a VM does not have (see
     # `secrets`). The daemon still runs; it does not join the tailnet.
     virtualisation.vmVariant.providers.services.units.tailscale-up.enable = false;
