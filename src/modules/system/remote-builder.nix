@@ -1,7 +1,6 @@
 { inputs, ... }:
 let
-  # The account builds arrive as. Its key is the one a client presents; nothing
-  # else may log in with it.
+  # The account remote builds log in as.
   account = {
     isSystemUser = true;
     group = "nix-build";
@@ -13,9 +12,7 @@ in
   flake.modules.nixos.remote-builder =
     { pkgs, ... }:
     {
-      # A builder's output is consumed by other machines, so it signs what it
-      # builds. `deployer` carries the same import for the same reason - those
-      # two roles are the whole set of machines that hold the key.
+      # Builders sign what they build, since other machines use it.
       imports = [
         inputs.self.modules.nixos.signed-nix
         inputs.self.modules.nixos.openssh
@@ -44,15 +41,14 @@ in
         shell = pkgs.bash;
       };
 
-      # `nix.settings` over there; the daemon owns its own configuration here,
-      # the same split `signed-nix` makes.
+      # finix configures the daemon directly, not through `nix.settings`.
       services.nix-daemon.settings.trusted-users = [ "nix-builder" ];
       services.openssh.settings.AllowUsers = [ "nix-builder" ];
 
-      # As in `user`: finix has no
-      # `users.users.<name>.openssh.authorizedKeys.keyFiles`, so the file goes
-      # where sshd's AuthorizedKeysFile already points and the openssh module
-      # says where that is.
-      environment.etc."ssh/authorized_keys.d/nix-builder".source = pkgs.concatText "authorized_keys" keys;
+      # As in `user`: the key file is written directly, as a 0444 copy.
+      environment.etc."ssh/authorized_keys.d/nix-builder" = {
+        source = pkgs.concatText "authorized_keys" keys;
+        mode = "0444";
+      };
     };
 }
