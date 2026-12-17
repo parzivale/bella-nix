@@ -14,6 +14,7 @@
     {
       config,
       lib,
+      pkgs,
       modules,
       ...
     }:
@@ -28,7 +29,6 @@
           modules.fcron
           modules.getty
           modules.sudo
-          modules.sysklogd
         ];
 
       # A privileges backend; with none, nothing can escalate, including `deploy-user`'s rule.
@@ -46,8 +46,26 @@
       # can turn it off (see niri).
       services.getty.enable = lib.mkDefault true;
 
-      # a syslog daemon, where units send their output
-      services.sysklogd.enable = true;
+      # Each unit's output to its own rotated log, /var/log/<unit>/current, with ISO 8601 times.
+      # s6-log does not create /var/log, which early units can start before.
+      providers.services.log.command = [
+        "${pkgs.writeShellScript "s6-log-unit" ''
+          ${pkgs.coreutils}/bin/mkdir -p /var/log
+          exec ${pkgs.s6}/bin/s6-log T /var/log/"$1"
+        ''}"
+        "%n"
+      ];
+
+      # The syslog daemon. s6-socklog prints what programs send to /dev/log, so it lands in
+      # /var/log/syslogd through the logger above.
+      providers.services.units.syslogd = {
+        description = "system logging daemon";
+        type.service = {
+          command = "${pkgs.s6}/bin/s6-socklog";
+          readiness.waitFor.path.path = "/dev/log";
+        };
+        log = true;
+      };
 
       # No resolver module: `network` sets up resolution through resolvconf.
 
