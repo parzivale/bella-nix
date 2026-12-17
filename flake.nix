@@ -129,8 +129,8 @@
     # no inputs of its own to follow
     finix.url = "github:ginix-org/ginix";
 
-    # Likewise. The providers-devices branch, whose modules use ginix's providers.devices.
-    community-modules.url = "github:ginix-org/community-modules/providers-devices";
+    # Likewise.
+    community-modules.url = "github:ginix-org/community-modules";
 
     jev-bot = {
       url = "github:parzivale/jev-bot";
