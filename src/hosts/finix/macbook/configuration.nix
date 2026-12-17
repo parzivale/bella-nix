@@ -74,10 +74,6 @@ in
   hardware.facter.reportPath = ./facter.json;
   age.rekey.hostPubkey = lib.mkIf (key != "") key;
 
-  # Off: /var/lib/tailscale is preserved, so the node stays joined across reboots and
-  # tailscaled brings the interface up by itself. Enable it to join a new or wiped machine.
-  providers.services.units.tailscale-up.enable = false;
-
   # Off in the VM: these drive hardware qemu lacks (speaker profile, Touch Bar display, a
   # graphical seat), so they would fail and restart in a loop.
   virtualisation.vmVariant.providers.services.units = {
