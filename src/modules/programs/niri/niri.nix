@@ -129,8 +129,8 @@
       };
 
       # tuigreet, offering the installed sessions. finix's niri entry goes through the session
-      # launcher, which starts the bus, the user's tree and the log relay. `user` stays finix's
-      # `greeter`.
+      # launcher, which starts the bus, the user's tree and the session's logger. `user` stays
+      # finix's `greeter`.
       services.greetd = {
         enable = true;
         settings.default_session.command = lib.escapeShellArgs [

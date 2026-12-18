@@ -20,6 +20,7 @@ let
     "_1password"
     "claude"
     "discord-mcp"
+    "nixcord"
     "spotify-player"
     "prismlauncher"
     "blender"

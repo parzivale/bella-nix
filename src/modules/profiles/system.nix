@@ -28,6 +28,7 @@
         ++ [
           modules.fcron
           modules.getty
+          modules.s6-log
           modules.sudo
         ];
 
@@ -46,15 +47,10 @@
       # can turn it off (see niri).
       services.getty.enable = lib.mkDefault true;
 
-      # Each unit's output to its own rotated log, /var/log/<unit>/current, with ISO 8601 times.
-      # s6-log does not create /var/log, which early units can start before.
-      providers.services.log.command = [
-        "${pkgs.writeShellScript "s6-log-unit" ''
-          ${pkgs.coreutils}/bin/mkdir -p /var/log
-          exec ${pkgs.s6}/bin/s6-log T /var/log/"$1"
-        ''}"
-        "%n"
-      ];
+      # Each unit's output to its own rotated log, /var/log/<unit>/current, with ISO 8601 times,
+      # written by the `log` account. The user's units and session log the same way, under
+      # ~/.local/state/log (see user-services).
+      services.s6-log.enable = true;
 
       # The syslog daemon. s6-socklog prints what programs send to /dev/log, so it lands in
       # /var/log/syslogd through the logger above.

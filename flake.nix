@@ -60,6 +60,15 @@
       };
     };
 
+    nixcord = {
+      url = "github:4evy/nixcord";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-packages.follows = "nixpkgs";
+        home-manager.follows = "home-manager";
+      };
+    };
+
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs = {
@@ -127,7 +136,7 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     # no inputs of its own to follow
-    finix.url = "github:ginix-org/ginix";
+    finix.url = "github:ginix-org/ginix/session-user-logger";
 
     # Likewise.
     community-modules.url = "github:ginix-org/community-modules";

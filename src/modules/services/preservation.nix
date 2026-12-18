@@ -93,10 +93,8 @@
       preservation = {
         enable = true;
         preserveAt."/persistent" = {
-          directories = [
-            "/var/log"
-          ]
-          ++ config.state.preserve.directories;
+          # No /var/log: unit logs (s6-log) start fresh each boot.
+          directories = config.state.preserve.directories;
 
           files = [
             # The machine id. dbus generates it here, and /etc/machine-id is a tmpfiles symlink
