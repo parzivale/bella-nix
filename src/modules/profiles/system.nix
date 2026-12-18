@@ -67,6 +67,10 @@
         log = true;
       };
 
+      # Errors and worse on the console. Unlike sysklogd, s6-socklog does not turn kernel
+      # console logging off, so every message would draw over the greeter.
+      boot.kernelParams = [ "loglevel=3" ];
+
       # No resolver module: `network` sets up resolution through resolvconf.
 
       # A backend for `providers.scheduler`, which has none by default, so scheduled tasks such as
