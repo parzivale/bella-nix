@@ -14,7 +14,6 @@
     {
       config,
       lib,
-      pkgs,
       modules,
       ...
     }:
@@ -29,6 +28,7 @@
           modules.fcron
           modules.getty
           modules.s6-log
+          modules.s6-socklog
           modules.sudo
         ];
 
@@ -48,20 +48,13 @@
       services.getty.enable = lib.mkDefault true;
 
       # Each unit's output to its own rotated log, /var/log/<unit>/current, with ISO 8601 times,
-      # written by the `log` account. The user's units and session log the same way, under
-      # ~/.local/state/log (see user-services).
+      # written by the `log` account. The user's units and session follow it, as the user, under
+      # ~/.local/state/log.
       services.s6-log.enable = true;
 
-      # The syslog daemon. s6-socklog prints what programs send to /dev/log, so it lands in
-      # /var/log/syslogd through the logger above.
-      providers.services.units.syslogd = {
-        description = "system logging daemon";
-        type.service = {
-          command = "${pkgs.s6}/bin/s6-socklog";
-          readiness.waitFor.path.path = "/dev/log";
-        };
-        log = true;
-      };
+      # The syslog daemon, as the `log` account. It prints what programs send to /dev/log, so it
+      # lands in /var/log/syslogd through the logger above.
+      services.s6-socklog.enable = true;
 
       # Errors and worse on the console. Unlike sysklogd, s6-socklog does not turn kernel
       # console logging off, so every message would draw over the greeter.

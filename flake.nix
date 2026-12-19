@@ -136,7 +136,7 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     # no inputs of its own to follow
-    finix.url = "github:ginix-org/ginix/session-user-logger";
+    finix.url = "github:ginix-org/ginix";
 
     # Likewise.
     community-modules.url = "github:ginix-org/community-modules";

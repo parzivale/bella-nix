@@ -294,16 +294,15 @@
     },
     "finix": {
       "locked": {
-        "lastModified": 1797627804,
-        "narHash": "sha256-UcwAg7lketiBlqjpLP4rKlKxHsVp7eErQ8LmggGJdoM=",
+        "lastModified": 1797679702,
+        "narHash": "sha256-i85O5cORL66Rdx2OO4WONl/c8NJkCbyIOiSjXKZEJhk=",
         "owner": "ginix-org",
         "repo": "ginix",
-        "rev": "415b3c2ceaae2d89744b9ae3b743c7d51ecd267e",
+        "rev": "a096cfaf69b164625065da25d2289c58ea74e94c",
         "type": "github"
       },
       "original": {
         "owner": "ginix-org",
-        "ref": "session-user-logger",
         "repo": "ginix",
         "type": "github"
       }
@@ -905,11 +904,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794976853,
-        "narHash": "sha256-KYFg4islF6aMUUTmLBka+/8df6hFoPyBdOGB8afZoro=",
+        "lastModified": 1797365763,
+        "narHash": "sha256-k7P1guHPLeggU4M5CdqmoJ2/6EPjvaYUTUjQCH9B7cg=",
         "owner": "nix-community",
         "repo": "nixos-apple-silicon",
-        "rev": "41bdf43ee2987611d956ca6fad6d684798ea5487",
+        "rev": "6240823cc347dc471b2e900eafdf0253bd2f7e26",
         "type": "github"
       },
       "original": {

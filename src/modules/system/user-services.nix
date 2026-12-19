@@ -6,22 +6,16 @@
   #
   # dinit, the only backend that can supervise one user's tree; finit cannot run as a user.
   flake.modules.finix.user-services =
-    { config, modules, ... }:
+    { config, ... }:
     let
       user = config.constants.username;
       hm = config.home-manager.users.${user};
     in
     {
-      imports = [
-        inputs.finix.nixosModules.dinit
-        modules.s6-log
-      ];
+      imports = [ inputs.finix.nixosModules.dinit ];
 
       # dinit supervises each user's tree; `dinit.enable` would make it PID 1 instead
       providers.services.user.backend = "dinit";
-
-      # each of the user's units, and the session, to ~/.local/state/log/<name>, when s6-log is on
-      services.s6-log.users = [ user ];
 
       # home-manager's session variables, which nothing else applies here: profile.d is read only
       # by shells, and environment.d only by systemd's user manager. Both sources, since neither
