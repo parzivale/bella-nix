@@ -136,10 +136,10 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     # no inputs of its own to follow
-    finix.url = "github:ginix-org/ginix";
+    finix.url = "github:harmonix-community/harmonix";
 
     # Likewise.
-    community-modules.url = "github:ginix-org/community-modules";
+    community-modules.url = "github:harmonix-community/community-modules";
 
     jev-bot = {
       url = "github:parzivale/jev-bot";
