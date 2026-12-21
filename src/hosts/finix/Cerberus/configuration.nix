@@ -47,7 +47,7 @@ in
   # realtime scheduling for pipewire and anything else that asks rtkit
   services.rtkit.enable = true;
 
-  providers.services.backend = "finit";
+  finit.enable = true;
 
   # Stock, so it comes from chaotic-nyx's cache rather than being compiled here.
   boot.kernelPackages = pkgs.linuxPackages_cachyos;
