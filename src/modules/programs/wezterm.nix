@@ -56,6 +56,7 @@ in
             ''
               return {
                 check_for_updates = false,
+                front_end = "WebGpu",
                 enable_tab_bar = false,
                 enable_kitty_graphics = true,
                 ssh_domains = ${sshDomains},
