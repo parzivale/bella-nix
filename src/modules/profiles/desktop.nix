@@ -19,6 +19,7 @@ let
     "fuzzel"
     "_1password"
     "claude"
+    "autolith"
     "discord-mcp"
     "nixcord"
     "spotify-player"

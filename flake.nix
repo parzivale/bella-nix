@@ -146,6 +146,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Not following our nixpkgs: it pins a tested one, which its binary cache is built from.
+    autolith = {
+      url = "github:lambda-symbolics/autolith";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+
     xdg-desktop-portal-termfilepickers = {
       url = "github:Guekka/xdg-desktop-portal-termfilepickers";
       inputs = {
