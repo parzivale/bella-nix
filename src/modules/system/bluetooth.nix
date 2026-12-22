@@ -13,8 +13,8 @@
       imports = [
         modules.bluetooth
         # finix leaves device management off; this module's rules go nowhere
-        # without it. No nixos counterpart - see `udev`.
-        inputs.self.modules.finix.udev
+        # without it. The host picks one; no nixos counterpart.
+        inputs.self.modules.finix.device-manager
       ];
 
       # `powerOnBoot` is nixpkgs' name for bluez's `Policy.AutoEnable`, which

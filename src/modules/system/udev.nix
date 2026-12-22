@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  # finix only: nixos always has systemd-udevd.
+  # finix only: nixos always has systemd-udevd. A host imports this or `gardendevd`.
   #
   # eudev rather than mdevd or keventd: those use libudev-zero, which has no rules engine or hwdb,
   # and udisks2 and pipewire need the properties rules set.

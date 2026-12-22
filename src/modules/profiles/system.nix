@@ -39,10 +39,6 @@
       # service; see niri.
       services.polkit.enable = true;
 
-      # elogind: libseat uses it to give the compositor the display and input devices, and greetd's
-      # PAM stack uses it to create /run/user/<uid>.
-      services.elogind.enable = true;
-
       # A text login, for when the graphical session fails. A default, so a host with a greeter
       # can turn it off (see niri).
       services.getty.enable = lib.mkDefault true;

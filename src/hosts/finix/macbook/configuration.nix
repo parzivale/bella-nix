@@ -32,6 +32,11 @@ in
       # power
       upower
       poweralertd
+      # device and session managers
+      gardendevd
+      sessiond
+      # lid-close suspend, which elogind did
+      acpid
       # system
       wireshark
       use-x86-builders
@@ -82,14 +87,16 @@ in
     greetd.enable = false;
   };
 
-  services.elogind.settings.Login = {
-    HandleLidSwitch = "suspend";
-    HandleLidSwitchExternalPower = "suspend";
-    HandleLidSwitchDocked = "suspend";
-
-    # shorter than the 30s default, so closing the lid soon after a wake still suspends
-    HoldoffTimeoutSec = "3";
-  };
+  # brightnessctl, for the keys below, set brightness through elogind, which sessiond does not
+  # replace: grant the session's user the panel and keyboard backlights instead
+  services.sessiond-uaccess.extraConfig = ''
+    device {
+      access = "rw",
+      match = function(dev)
+        return dev.subsystem == "backlight" or dev.subsystem == "leds"
+      end,
+    }
+  '';
 
   home-manager.users.${user} =
     { pkgs, ... }:

@@ -94,6 +94,7 @@
   flake.modules.finix.niri =
     {
       config,
+      options,
       pkgs,
       lib,
       modules,
@@ -103,8 +104,10 @@
       user = config.constants.username;
 
       # `withSystemd` off: niri's systemd feature puts spawned processes in transient units,
-      # which need a systemd manager.
-      niri = pkgs.niri.override { withSystemd = false; };
+      # which need a systemd manager. On finix's default, which builds niri and libinput against
+      # the device manager's libudev (libudev-garden under gardendevd); otherwise niri misses
+      # hotplugged monitors and input devices.
+      niri = options.programs.niri.package.default.override { withSystemd = false; };
     in
     {
       imports = [
@@ -115,8 +118,8 @@
         modules.niri
         modules.greetd
         # libinput enumerates input devices through udev, so a compositor
-        # without it has no keyboard. finix leaves it off by default.
-        inputs.self.modules.finix.udev
+        # without it has no keyboard. The host picks one.
+        inputs.self.modules.finix.device-manager
         inputs.self.modules.finix.home-manager
         inputs.self.modules.finix.user
         # the user's service tree; finix's niri session entry starts it through the launcher

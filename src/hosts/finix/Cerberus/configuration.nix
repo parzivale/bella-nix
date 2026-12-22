@@ -17,6 +17,9 @@ in
   imports =
     (with inputs.self.modules.finix; [
       system
+      # device and session managers
+      udev
+      elogind
       secrets
       home-manager
       disko

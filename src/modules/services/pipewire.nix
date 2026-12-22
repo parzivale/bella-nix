@@ -34,8 +34,8 @@
       imports = [
         inputs.community-modules.nixosModules.pipewire
         inputs.self.modules.finix.user-services
-        # device rules need a device manager; see `udev`
-        inputs.self.modules.finix.udev
+        # device rules need a device manager, which the host picks
+        inputs.self.modules.finix.device-manager
       ];
 
       # Without `enable` the module writes no /etc/pipewire or /etc/wireplumber, and asahi-audio's
