@@ -124,6 +124,10 @@ let
             ZRAM_BACKEND_ZSTD = yes;
             ZRAM_DEF_COMP_ZSTD = yes;
             ZSWAP = yes;
+            # zswap compresses through the crypto API, not lib/zstd like zram, and picks its
+            # compressor before modules load: built in, or it falls back to lzo.
+            CRYPTO_ZSTD = yes;
+            ZSWAP_COMPRESSOR_DEFAULT_ZSTD = yes;
             COMPACTION = yes;
             TRANSPARENT_HUGEPAGE = yes;
             TRANSPARENT_HUGEPAGE_MADVISE = yes;
