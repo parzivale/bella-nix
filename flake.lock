@@ -356,21 +356,6 @@
         "type": "github"
       }
     },
-    "harmonix": {
-      "locked": {
-        "lastModified": 1797976210,
-        "narHash": "sha256-D3pNzgTqU82g6wn21AAidxfcyAtLEGzkYLqu+Aya6eM=",
-        "owner": "harmonix-community",
-        "repo": "harmonix",
-        "rev": "b45f1d66be549b238163ad3e2979f201f8e8caeb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "harmonix-community",
-        "repo": "harmonix",
-        "type": "github"
-      }
-    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": [
@@ -704,6 +689,21 @@
       "original": {
         "owner": "parzivale",
         "repo": "gtnh-nix",
+        "type": "github"
+      }
+    },
+    "harmonix": {
+      "locked": {
+        "lastModified": 1797977291,
+        "narHash": "sha256-UkVUZMot81gJqpQbhRezWRO6jCWQFFPa7AEX/0egowM=",
+        "owner": "harmonix-community",
+        "repo": "harmonix",
+        "rev": "4c0a659bf299fcf66f3e1b027690791764b40958",
+        "type": "github"
+      },
+      "original": {
+        "owner": "harmonix-community",
+        "repo": "harmonix",
         "type": "github"
       }
     },
@@ -1133,10 +1133,10 @@
         "community-modules": "community-modules",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
-        "harmonix": "harmonix",
         "firefox-addons": "firefox-addons",
         "flake-parts": "flake-parts_2",
         "gtnh-nix": "gtnh-nix",
+        "harmonix": "harmonix",
         "home-manager": "home-manager_3",
         "jev-bot": "jev-bot",
         "niri-flake": "niri-flake",
