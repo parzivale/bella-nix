@@ -48,7 +48,7 @@ in
       modules.binfmt
 
       # the brightness keys, below
-      modules.brightnessctl
+      modules.sessiond-login1-proxy
 
       # sinit as PID 1 and harmonix-rc as the service manager, selected below. finit is always
       # loaded; these are not.
@@ -90,18 +90,13 @@ in
     greetd.enable = false;
   };
 
-  # The brightness keys below. With elogind gone, brightnessctl writes the brightness files
-  # itself: harmonix builds it without elogind (nixpkgs' would still ask for it), and its rules
-  # give the backlights to `video`. LEDs (the keyboard backlight) too, rather than to `input`,
-  # which would also open every keyboard and mouse to the user's programs.
-  programs.brightnessctl = {
-    enable = true;
-    ledGroup = "video";
-  };
-  users.users.${user}.extraGroups = [ "video" ];
+  # The brightness keys below: nixpkgs' brightnessctl asks logind's SetBrightness, which
+  # sessiond-login1-proxy answers for the active session through sessiond-backlight. No group.
+  services.sessiond-login1-proxy.enable = true;
 
   home-manager.users.${user} = {
     home.stateVersion = "25.11";
+    home.packages = [ pkgs.brightnessctl ];
 
       programs.niri.settings = {
         input = {
