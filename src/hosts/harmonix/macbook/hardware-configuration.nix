@@ -119,10 +119,11 @@ _:
   '';
 
   # tiny-dfr's seat rule puts the Touch Bar on its own seat, so the compositor leaves it to
-  # tiny-dfr, but matches it by `name`, which only the parent input device has. The event node
-  # stays on seat0 and niri opens it as a touchscreen; elogind kept it off seat0's session, seatd
-  # does not. ATTRS matches through the parents. Not a structured rule: those match the device
-  # itself only, and set no properties.
+  # tiny-dfr, but matches it by `name`, which only the parent input device has; libinput reads the
+  # seat from the event node. elogind (and sessiond, through IMPORT{parent}) copy the seat down to
+  # it, but gardendevd's IMPORT{parent} reads the parent's kernel uevent, not its rule-set
+  # properties, so niri opens the bar as a touchscreen. ATTRS matches through the parents. Not a
+  # structured rule: those match the device itself only, and set no properties.
   providers.devices.rules.packages = [
     (pkgs.writeTextDir "etc/udev/rules.d/99-touchbar-seat-event.rules" ''
       SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Mac14,7 Touch Bar", ENV{ID_SEAT}="seat-touchbar"
