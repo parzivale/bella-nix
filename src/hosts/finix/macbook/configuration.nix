@@ -35,7 +35,7 @@ in
       # device and session managers
       gardendevd
       sessiond
-      # lid-close suspend, which elogind did
+      # lid and power-button suspend, which elogind did
       acpid
       # system
       wireshark
