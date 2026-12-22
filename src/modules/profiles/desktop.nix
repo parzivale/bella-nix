@@ -12,14 +12,13 @@ let
 
     # compositor + GUI apps
     "niri"
-    "wezterm"
+    "foot"
     "lazygit"
     "yazi"
     "zen"
     "fuzzel"
     "_1password"
     "claude"
-    "autolith"
     "discord-mcp"
     "nixcord"
     "spotify-player"

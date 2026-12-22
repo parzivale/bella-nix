@@ -40,7 +40,7 @@ in
           settings = {
             image_preview = {
               protocol = {
-                type = "iterm2";
+                type = "sixel";
                 font_size = [
                   19
                   43

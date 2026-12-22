@@ -1,8 +1,37 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.ssh =
-    { osConfig, ... }:
+    { osConfig, lib, ... }:
+    let
+      # Hosts are split by the module system that evaluates them, so the list
+      # is the union of both trees rather than one directory.
+      allHosts = builtins.attrNames (
+        lib.filterAttrs (_: type: type == "directory") (
+          builtins.readDir ../../hosts/nixos // builtins.readDir ../../hosts/finix
+        )
+      );
+      currentHost = osConfig.networking.hostName;
+      remoteHosts = builtins.filter (name: name != currentHost && name != "bootstrap") allHosts;
+    in
     {
+      # A launcher entry per host, run in the launcher's terminal
+      xdg.desktopEntries = lib.listToAttrs (
+        map (host: {
+          name = "ssh-${host}";
+          value = {
+            name = "SSH: ${host}";
+            exec = "ssh ${host}";
+            terminal = true;
+            icon = "utilities-terminal";
+            comment = "SSH into ${host}";
+            categories = [
+              "Network"
+              "RemoteAccess"
+            ];
+          };
+        }) remoteHosts
+      );
+
       programs.ssh = {
         enable = true;
         enableDefaultConfig = false;

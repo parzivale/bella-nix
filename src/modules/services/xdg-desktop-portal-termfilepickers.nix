@@ -4,12 +4,8 @@
   ...
 }:
 let
-  terminal = pkgs: [
-    "${pkgs.wezterm}/bin/wezterm"
-    "start"
-    "--always-new-process"
-    "--"
-  ];
+  # foot runs in the foreground until the picker exits, as the portal needs
+  terminal = pkgs: [ "${pkgs.foot}/bin/foot" ];
 in
 {
   flake.modules.nixos.xdg-desktop-portal-termfilepickers = moduleWithSystem (
