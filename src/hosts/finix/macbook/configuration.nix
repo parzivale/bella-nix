@@ -47,16 +47,16 @@ in
       # FEX, below; binfmt_misc registration is its own finix module
       modules.binfmt
 
-      # sinit as PID 1 and finix-rc as the service manager, selected below. finit is always
+      # sinit as PID 1 and harmonix-rc as the service manager, selected below. finit is always
       # loaded; these are not.
       modules.sinit
-      modules.finix-rc
+      modules.harmonix-rc
     ];
 
-  # sinit with finix-rc boots this machine faster than finit. No notify, s6 or pidfile
+  # sinit with harmonix-rc boots this machine faster than finit. No notify, s6 or pidfile
   # readiness, a fixed respawn backoff, and no start or stop timeouts.
   sinit.enable = true;
-  finix-rc.enable = true;
+  harmonix-rc.enable = true;
 
   # x86_64 binaries (e.g. Wine) through FEX
   boot.binfmt.registrations.fex-x86_64 = {
