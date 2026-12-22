@@ -306,7 +306,10 @@ let
             # -------------------------------------------------------------------------------
             DRM = yes;
             DRM_ASAHI = module;
-            DRM_APPLE = module;
+            # built in, so the console is on its framebuffer before any program starts: as a
+            # module it took over mid-boot, and the console went 80x25 for a moment, which a
+            # greeter starting then laid itself out for
+            DRM_APPLE = yes;
             DRM_SIMPLEDRM = yes;
             DRM_FBDEV_EMULATION = yes;
             FRAMEBUFFER_CONSOLE = yes;
