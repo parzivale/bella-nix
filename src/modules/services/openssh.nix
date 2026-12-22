@@ -26,7 +26,7 @@
       };
     };
 
-  flake.modules.finix.openssh =
+  flake.modules.harmonix.openssh =
     {
       lib,
       config,
@@ -47,13 +47,13 @@
           "/etc/ssh/authorized_keys.d/%u"
         ];
 
-        # finix generates into /var/lib/sshd by default. Point it at the path the
+        # harmonix generates into /var/lib/sshd by default. Point it at the path the
         # nixos side uses, so a host key lives in the same place whichever class
         # evaluates the host - which keeps the preservation entry and the agenix
         # identity identical across both.
         hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
 
-        # finix's settings are sshd_config keys with a freeform type, and
+        # harmonix's settings are sshd_config keys with a freeform type, and
         # nixpkgs' are the same names, so the four carry over unchanged.
         settings = {
           PasswordAuthentication = false;
@@ -63,7 +63,7 @@
         };
       };
 
-      # No `generateHostKeys`/`hostKeys`: finix generates the key, at `hostKeyPath`.
+      # No `generateHostKeys`/`hostKeys`: harmonix generates the key, at `hostKeyPath`.
 
       # with a mode: preservation would otherwise reset the key to 0644 every boot, and sshd
       # refuses a readable key

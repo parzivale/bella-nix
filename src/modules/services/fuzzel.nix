@@ -25,5 +25,5 @@ in
     };
 
   flake.modules.nixos.fuzzel = fuzzel inputs.self.modules.nixos.home-manager;
-  flake.modules.finix.fuzzel = fuzzel inputs.self.modules.finix.home-manager;
+  flake.modules.harmonix.fuzzel = fuzzel inputs.self.modules.harmonix.home-manager;
 }

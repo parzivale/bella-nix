@@ -15,7 +15,7 @@
       };
     };
 
-  flake.modules.finix.xdg-desktop-portal-screencast =
+  flake.modules.harmonix.xdg-desktop-portal-screencast =
     { pkgs, ... }:
     {
       xdg.portal = {

@@ -62,7 +62,7 @@ let
     '';
 
   # The wrappers every game runs through, outermost first. Each `exec`s the rest with the
-  # game's command line, launch options included. On finix this is `programs.steam.gameWrappers`;
+  # game's command line, launch options included. On harmonix this is `programs.steam.gameWrappers`;
   # on nixos `launchShell` below runs it.
   #
   # gamemode registers the wrapper's own PID, not through gamemoderun's preload, which fails
@@ -72,7 +72,7 @@ let
   # games run on the desktop compositor and get Proton's Wayland driver.
   #
   # `gamescopeFlags` maps an app ID to extra gamescope flags: `apps.<name>.gamescope.flags` on
-  # finix, empty on nixos.
+  # harmonix, empty on nixos.
   gameWrappers = pkgs: gamescopeFlags: [
     (pkgs.writeShellScript "steam-gamemode" ''
       ${pkgs.gamemode}/bin/gamemoded -r$$ >/dev/null 2>&1
@@ -206,7 +206,7 @@ in
       };
     };
 
-  flake.modules.finix.steam =
+  flake.modules.harmonix.steam =
     {
       config,
       lib,
@@ -252,10 +252,10 @@ in
     in
     {
       imports = [
-        inputs.self.modules.finix.chaotic
-        inputs.self.modules.finix.user
+        inputs.self.modules.harmonix.chaotic
+        inputs.self.modules.harmonix.user
         inputs.community-modules.nixosModules.steam
-        inputs.finix.nixosModules.gamemode
+        inputs.harmonix.nixosModules.gamemode
 
         # Added to community-modules' `apps` here rather than there, since gamescope-run
         # and the wrapper that reads this are this repo's.
@@ -391,7 +391,7 @@ in
       };
 
       # No `remotePlay.openFirewall` or `dedicatedServer.openFirewall`: the community module has
-      # neither, so a finix host wanting remote play opens steam's ports itself.
+      # neither, so a harmonix host wanting remote play opens steam's ports itself.
 
       # Every game in gamescope, as on NixOS. The option comes in with
       # community-modules' steam module, which imports its gamescope module.

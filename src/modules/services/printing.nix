@@ -11,7 +11,7 @@
     };
   };
 
-  flake.modules.finix.printing = {
+  flake.modules.harmonix.printing = {
     imports = [ inputs.community-modules.nixosModules.cups ];
 
     # `services.printing` over there, `services.cups` here - the community

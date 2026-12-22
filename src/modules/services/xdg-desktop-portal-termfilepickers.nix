@@ -31,7 +31,7 @@ in
 
   # The upstream module is not imported: it is a systemd user unit, which does not carry over.
   # The package ships a `.portal` file but no D-Bus service file, so it is started as a unit.
-  flake.modules.finix.xdg-desktop-portal-termfilepickers = moduleWithSystem (
+  flake.modules.harmonix.xdg-desktop-portal-termfilepickers = moduleWithSystem (
     { inputs', ... }:
     {
       config,
@@ -53,7 +53,7 @@ in
       };
     in
     {
-      imports = [ inputs.self.modules.finix.user-services ];
+      imports = [ inputs.self.modules.harmonix.user-services ];
 
       xdg.portal = {
         enable = true;

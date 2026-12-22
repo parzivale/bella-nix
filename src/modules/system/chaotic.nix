@@ -6,9 +6,9 @@
     imports = [ inputs.chaotic.nixosModules.default ];
   };
 
-  # The overlay without the nixos module, which finix cannot use, plus its binary cache, read from
+  # The overlay without the nixos module, which harmonix cannot use, plus its binary cache, read from
   # its flake so a rotated key follows the input.
-  flake.modules.finix.chaotic = {
+  flake.modules.harmonix.chaotic = {
     nixpkgs.overlays = [ inputs.chaotic.overlays.default ];
 
     services.nix-daemon.settings = with inputs.chaotic.nixConfig; {

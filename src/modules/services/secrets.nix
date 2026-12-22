@@ -50,7 +50,7 @@ in
       };
     };
 
-  flake.modules.finix.secrets =
+  flake.modules.harmonix.secrets =
     {
       config,
       pkgs,

@@ -59,5 +59,5 @@ in
     };
 
   flake.modules.nixos.zen = zen inputs.self.modules.nixos.home-manager;
-  flake.modules.finix.zen = zen inputs.self.modules.finix.home-manager;
+  flake.modules.harmonix.zen = zen inputs.self.modules.harmonix.home-manager;
 }

@@ -5,7 +5,7 @@ let
   generations = 6;
 in
 {
-  # nixos boots with systemd-boot, finix with limine. Both use EFI, keep the same number of
+  # nixos boots with systemd-boot, harmonix with limine. Both use EFI, keep the same number of
   # generations and leave EFI variables alone, so the firmware finds the loader on the ESP.
   flake.modules.nixos.boot = {
     boot.loader.systemd-boot = {
@@ -14,7 +14,7 @@ in
     };
   };
 
-  flake.modules.finix.boot =
+  flake.modules.harmonix.boot =
     { modules, ... }:
     {
       imports = [

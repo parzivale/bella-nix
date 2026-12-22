@@ -36,13 +36,13 @@
 
   # No home-manager: its module is only a systemd unit. poweralertd needs the session bus and a
   # notification daemon, so it runs in the session and requires mako.
-  flake.modules.finix.poweralertd =
+  flake.modules.harmonix.poweralertd =
     { config, pkgs, ... }:
     {
       imports = [
-        inputs.self.modules.finix.user-services
+        inputs.self.modules.harmonix.user-services
         # required below, so it must exist
-        inputs.self.modules.finix.mako
+        inputs.self.modules.harmonix.mako
       ];
 
       providers.services.users.${config.constants.username}.units.poweralertd = {

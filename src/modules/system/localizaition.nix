@@ -20,5 +20,5 @@ let
 in
 {
   flake.modules.nixos.localization = localization;
-  flake.modules.finix.localization = localization;
+  flake.modules.harmonix.localization = localization;
 }

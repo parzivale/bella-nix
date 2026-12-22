@@ -7,18 +7,18 @@
     state.preserve.directories = [ "/var/lib/bluetooth" ];
   };
 
-  flake.modules.finix.bluetooth =
+  flake.modules.harmonix.bluetooth =
     { modules, ... }:
     {
       imports = [
         modules.bluetooth
-        # finix leaves device management off; this module's rules go nowhere
+        # harmonix leaves device management off; this module's rules go nowhere
         # without it. The host picks one; no nixos counterpart.
-        inputs.self.modules.finix.device-manager
+        inputs.self.modules.harmonix.device-manager
       ];
 
       # `powerOnBoot` is nixpkgs' name for bluez's `Policy.AutoEnable`, which
-      # finix's module already defaults on.
+      # harmonix's module already defaults on.
       services.bluetooth.enable = true;
 
       state.preserve.directories = [ "/var/lib/bluetooth" ];

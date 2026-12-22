@@ -215,7 +215,7 @@ let
             # -------------------------------------------------------------------------------
             # Storage and filesystems
             # -------------------------------------------------------------------------------
-            # Built in, as there is no initrd to load them. btrfs comes from finix's
+            # Built in, as there is no initrd to load them. btrfs comes from harmonix's
             # `builtinFilesystems`; the disk's driver is here.
             #
             # nvme_apple needs SART (its DMA filter), DART (the IOMMU, which must probe before any
@@ -456,7 +456,7 @@ let
           };
         }
       ]
-      # asahi's patches, and finix's built-in btrfs
+      # asahi's patches, and harmonix's built-in btrfs
       ++ config.boot.kernelPatches;
     };
 
@@ -472,7 +472,7 @@ in
   # Forced, because asahi's module sets it as well.
   boot.kernelPackages = lib.mkForce (lib.recurseIntoAttrs (linuxPackagesFor kernel));
 
-  # The whitelist above names this machine's storage drivers. finix's defaults would add drivers
+  # The whitelist above names this machine's storage drivers. harmonix's defaults would add drivers
   # for hardware it does not have.
   boot.kernel.builtinDrivers = [ ];
 }

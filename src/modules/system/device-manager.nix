@@ -1,7 +1,7 @@
 {
-  # finix only: for modules whose device rules or libudev need a device manager. finix runs none by
+  # harmonix only: for modules whose device rules or libudev need a device manager. harmonix runs none by
   # default, and the host picks one, so this only checks that it did.
-  flake.modules.finix.device-manager =
+  flake.modules.harmonix.device-manager =
     { config, ... }:
     {
       assertions = [

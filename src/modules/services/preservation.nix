@@ -81,11 +81,11 @@
       };
     };
 
-  # The finix implementation of the same contract. `state.preserve` is
+  # The harmonix implementation of the same contract. `state.preserve` is
   # class-neutral by construction, so what a module asked to keep is already
   # here; only the baseline differs, because the baseline is whatever the init
   # and its services leave lying around.
-  flake.modules.finix.preservation =
+  flake.modules.harmonix.preservation =
     { config, lib, ... }:
     {
       imports = [ inputs.community-modules.nixosModules.preservation ];

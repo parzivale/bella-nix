@@ -7,7 +7,7 @@
     boot.kernel.sysctl."vm.swappiness" = 180;
   };
 
-  flake.modules.finix.zram =
+  flake.modules.harmonix.zram =
     { modules, ... }:
     {
       imports = [ modules.zram-swap ];

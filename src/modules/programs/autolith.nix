@@ -7,7 +7,7 @@ let
     trusted-public-keys = [ "symbolics.cachix.org-1:Wdgpxequ4fzP4FAckIf4MqMG9OpNxWz6CttNwiGf4AI=" ];
   };
 
-  # The same module for nixos and finix; `class` only picks which home-manager it imports.
+  # The same module for nixos and harmonix; `class` only picks which home-manager it imports.
   module =
     class:
     { config, ... }:
@@ -42,8 +42,8 @@ in
     nix.settings = cache;
   };
 
-  flake.modules.finix.autolith = {
-    imports = [ (module "finix") ];
+  flake.modules.harmonix.autolith = {
+    imports = [ (module "harmonix") ];
     services.nix-daemon.settings = cache;
   };
 }

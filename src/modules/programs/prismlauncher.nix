@@ -120,7 +120,7 @@
       programs.nix-ld.libraries = cefLibs;
     };
 
-  flake.modules.finix.prismlauncher =
+  flake.modules.harmonix.prismlauncher =
     {
       config,
       pkgs,
@@ -160,7 +160,7 @@
     in
     {
       imports = [
-        inputs.self.modules.finix.home-manager
+        inputs.self.modules.harmonix.home-manager
         inputs.community-modules.nixosModules.nix-ld
       ];
 

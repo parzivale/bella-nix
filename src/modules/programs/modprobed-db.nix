@@ -1,6 +1,6 @@
 { inputs, ... }:
 let
-  # The same module for nixos and finix; `class` only picks which home-manager it imports.
+  # The same module for nixos and harmonix; `class` only picks which home-manager it imports.
   module =
     class:
     { config, ... }:
@@ -62,5 +62,5 @@ in
     };
 
   flake.modules.nixos.modprobed-db = module "nixos";
-  flake.modules.finix.modprobed-db = module "finix";
+  flake.modules.harmonix.modprobed-db = module "harmonix";
 }

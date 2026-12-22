@@ -31,7 +31,7 @@ in
       # is the union of both trees rather than one directory.
       allHosts = builtins.attrNames (
         lib.filterAttrs (_: type: type == "directory") (
-          builtins.readDir ../../hosts/nixos // builtins.readDir ../../hosts/finix
+          builtins.readDir ../../hosts/nixos // builtins.readDir ../../hosts/harmonix
         )
       );
       remoteHosts = builtins.filter (name: name != currentHost && name != "bootstrap") allHosts;
@@ -91,5 +91,5 @@ in
     };
 
   flake.modules.nixos.wezterm = wezterm inputs.self.modules.nixos.home-manager;
-  flake.modules.finix.wezterm = wezterm inputs.self.modules.finix.home-manager;
+  flake.modules.harmonix.wezterm = wezterm inputs.self.modules.harmonix.home-manager;
 }

@@ -78,7 +78,7 @@
   #   contract has no restart (see `niri/wallpaper.nix`)
   #
   # Settings still come from home-manager's `swaylock.enable`.
-  flake.modules.finix.swayidle =
+  flake.modules.harmonix.swayidle =
     {
       config,
       pkgs,
@@ -120,15 +120,15 @@
     in
     {
       imports = [
-        inputs.self.modules.finix.user-services
-        inputs.self.modules.finix.home-manager
-        inputs.self.modules.finix.niri
+        inputs.self.modules.harmonix.user-services
+        inputs.self.modules.harmonix.home-manager
+        inputs.self.modules.harmonix.niri
       ];
 
       home-manager.users.${user}.imports = [ inputs.self.modules.homeManager.swayidle ];
 
       # A pam service for swaylock. Without one pam falls back to `other`, which denies every
-      # password. The stack is `login`'s, as in finix's hyprlock module.
+      # password. The stack is `login`'s, as in harmonix's hyprlock module.
       security.pam.services.swaylock = {
         text = config.security.pam.services.login.text;
       };

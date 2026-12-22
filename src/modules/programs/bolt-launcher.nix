@@ -37,13 +37,13 @@ in
     }
     // preserve user;
 
-  flake.modules.finix.bolt-launcher =
+  flake.modules.harmonix.bolt-launcher =
     { config, ... }:
     let
       user = config.constants.username;
     in
     {
-      imports = [ inputs.self.modules.finix.home-manager ];
+      imports = [ inputs.self.modules.harmonix.home-manager ];
 
       home-manager.users.${user}.imports = [ inputs.self.modules.homeManager.bolt-launcher ];
     }

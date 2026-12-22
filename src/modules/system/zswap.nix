@@ -18,7 +18,7 @@ in
     boot.kernelParams = kernelParams;
   };
 
-  flake.modules.finix.zswap = {
+  flake.modules.harmonix.zswap = {
     boot.kernelParams = kernelParams;
   };
 }

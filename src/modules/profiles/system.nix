@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   # The baseline for every host, per class: an account, nix and name resolution, plus a scheduler
-  # on finix. Not in `base`, which both classes import.
+  # on harmonix. Not in `base`, which both classes import.
   flake.modules.nixos.system = {
     imports = with inputs.self.modules.nixos; [
       user
@@ -10,7 +10,7 @@
     ];
   };
 
-  flake.modules.finix.system =
+  flake.modules.harmonix.system =
     {
       config,
       lib,
@@ -19,7 +19,7 @@
     }:
     {
       imports =
-        with inputs.self.modules.finix;
+        with inputs.self.modules.harmonix;
         [
           user
           nix
@@ -59,7 +59,7 @@
       # No resolver module: `network` sets up resolution through resolvconf.
 
       # A backend for `providers.scheduler`, which has none by default, so scheduled tasks such as
-      # nix's weekly garbage collection run. fcron is the only finix backend that runs user tasks
+      # nix's weekly garbage collection run. fcron is the only harmonix backend that runs user tasks
       # (modprobed-db). Its named intervals count uptime, not wall-clock time, so `weekly` runs less
       # often on a machine that sleeps.
       services.fcron.enable = true;

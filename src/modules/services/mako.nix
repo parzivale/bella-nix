@@ -27,7 +27,7 @@ in
       home-manager.users.${user}.imports = [ inputs.self.modules.homeManager.mako ];
     };
 
-  flake.modules.finix.mako =
+  flake.modules.harmonix.mako =
     {
       config,
       pkgs,
@@ -38,8 +38,8 @@ in
     in
     {
       imports = [
-        inputs.self.modules.finix.home-manager
-        inputs.self.modules.finix.user-services
+        inputs.self.modules.harmonix.home-manager
+        inputs.self.modules.harmonix.user-services
       ];
 
       # home-manager's mako module writes the configuration file; its user service is inert

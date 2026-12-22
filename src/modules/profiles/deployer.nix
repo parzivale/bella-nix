@@ -28,10 +28,10 @@ in
     ];
   };
 
-  flake.modules.finix.deployer = {
+  flake.modules.harmonix.deployer = {
     imports = [
       deployer
-      inputs.self.modules.finix.signed-nix
+      inputs.self.modules.harmonix.signed-nix
     ];
   };
 }

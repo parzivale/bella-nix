@@ -24,13 +24,13 @@ _: {
     ];
   };
 
-  flake.modules.finix.iwd =
+  flake.modules.harmonix.iwd =
     { modules, ... }:
     {
-      # iwd is not in finix's base set
+      # iwd is not in harmonix's base set
       imports = [ modules.iwd ];
 
-      # finix's module turns on `General.EnableNetworkConfiguration` by default
+      # harmonix's module turns on `General.EnableNetworkConfiguration` by default
       services.iwd.enable = true;
 
       # iwd uses resolvconf for DNS when it is on; without a resolver, connections get no DNS

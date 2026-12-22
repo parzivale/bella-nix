@@ -15,7 +15,7 @@ let
 
   settings = {
     download-buffer-size = 268435456;
-    # a list: nixpkgs requires one, and finix renders it the same
+    # a list: nixpkgs requires one, and harmonix renders it the same
     experimental-features = [
       "nix-command"
       "flakes"
@@ -71,7 +71,7 @@ in
       };
     };
 
-  flake.modules.finix.nix =
+  flake.modules.harmonix.nix =
     { pkgs, modules, ... }:
     {
       imports = [

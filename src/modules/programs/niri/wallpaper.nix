@@ -58,7 +58,7 @@
   # The two daemons as session units. A unit has one command, so each is a script that sets the
   # image, then execs the daemon. Killing it brings the wallpaper back when the supervisor
   # restarts it; the contract has no restart command.
-  flake.modules.finix.niri =
+  flake.modules.harmonix.niri =
     { pkgs, config, ... }:
     let
       image = config.constants.bg_img;

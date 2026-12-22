@@ -25,14 +25,14 @@
       };
     };
 
-  flake.modules.finix.obs =
+  flake.modules.harmonix.obs =
     { config, ... }:
     let
       user = config.constants.username;
     in
     {
       # the screencast portal is what serves OBS's screen capture source
-      imports = with inputs.self.modules.finix; [
+      imports = with inputs.self.modules.harmonix; [
         home-manager
         xdg-desktop-portal-screencast
       ];

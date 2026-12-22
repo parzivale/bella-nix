@@ -91,7 +91,7 @@
       home-manager.users.${user}.imports = [ inputs.self.modules.homeManager.niri ];
     };
 
-  flake.modules.finix.niri =
+  flake.modules.harmonix.niri =
     {
       config,
       options,
@@ -104,14 +104,14 @@
       user = config.constants.username;
 
       # `withSystemd` off: niri's systemd feature puts spawned processes in transient units,
-      # which need a systemd manager. On finix's default, which builds niri and libinput against
+      # which need a systemd manager. On harmonix's default, which builds niri and libinput against
       # the device manager's libudev (libudev-garden under gardendevd); otherwise niri misses
       # hotplugged monitors and input devices.
       niri = options.programs.niri.package.default.override { withSystemd = false; };
     in
     {
       imports = [
-        # finix's own niri, not niri-flake's nixos module: both declare
+        # harmonix's own niri, not niri-flake's nixos module: both declare
         # `programs.niri.enable`, and niri-flake's builds a systemd user session.
         # The settings still come from niri-flake, through its home module below -
         # that half is `xdg.configFile`, which the home-manager port supports.
@@ -119,11 +119,11 @@
         modules.greetd
         # libinput enumerates input devices through udev, so a compositor
         # without it has no keyboard. The host picks one.
-        inputs.self.modules.finix.device-manager
-        inputs.self.modules.finix.home-manager
-        inputs.self.modules.finix.user
-        # the user's service tree; finix's niri session entry starts it through the launcher
-        inputs.self.modules.finix.user-services
+        inputs.self.modules.harmonix.device-manager
+        inputs.self.modules.harmonix.home-manager
+        inputs.self.modules.harmonix.user
+        # the user's service tree; harmonix's niri session entry starts it through the launcher
+        inputs.self.modules.harmonix.user-services
       ];
 
       programs.niri = {
@@ -131,9 +131,9 @@
         package = niri;
       };
 
-      # tuigreet, offering the installed sessions. finix's niri entry goes through the session
+      # tuigreet, offering the installed sessions. harmonix's niri entry goes through the session
       # launcher, which starts the bus, the user's tree and the session's logger. `user` stays
-      # finix's `greeter`.
+      # harmonix's `greeter`.
       services.greetd = {
         enable = true;
         settings.default_session.command = lib.escapeShellArgs [
@@ -150,7 +150,7 @@
       # tailscale is the fallback when the session will not start.
       services.getty.enable = false;
 
-      # The polkit agent, in every user's session tree (finix's `services.polkit.agent`).
+      # The polkit agent, in every user's session tree (harmonix's `services.polkit.agent`).
       # Without one, 1Password's system authentication and `pkexec` fail instead of prompting.
       services.polkit.agent.enable = true;
 

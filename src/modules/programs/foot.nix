@@ -33,5 +33,5 @@ in
     };
 
   flake.modules.nixos.foot = foot inputs.self.modules.nixos.home-manager;
-  flake.modules.finix.foot = foot inputs.self.modules.finix.home-manager;
+  flake.modules.harmonix.foot = foot inputs.self.modules.harmonix.home-manager;
 }

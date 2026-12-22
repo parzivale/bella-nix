@@ -356,7 +356,7 @@
         "type": "github"
       }
     },
-    "finix": {
+    "harmonix": {
       "locked": {
         "lastModified": 1797976210,
         "narHash": "sha256-D3pNzgTqU82g6wn21AAidxfcyAtLEGzkYLqu+Aya6eM=",
@@ -1133,7 +1133,7 @@
         "community-modules": "community-modules",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
-        "finix": "finix",
+        "harmonix": "harmonix",
         "firefox-addons": "firefox-addons",
         "flake-parts": "flake-parts_2",
         "gtnh-nix": "gtnh-nix",

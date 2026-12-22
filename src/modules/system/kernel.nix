@@ -9,5 +9,5 @@ let
 in
 {
   flake.modules.nixos.kernel = kernel;
-  flake.modules.finix.kernel = kernel;
+  flake.modules.harmonix.kernel = kernel;
 }

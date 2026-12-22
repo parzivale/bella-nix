@@ -1,6 +1,6 @@
 { inputs, ... }:
 let
-  # The same module for nixos and finix; `class` only picks which home-manager it imports.
+  # The same module for nixos and harmonix; `class` only picks which home-manager it imports.
   module =
     class:
     { config, ... }:
@@ -27,5 +27,5 @@ in
   };
 
   flake.modules.nixos.direnv = module "nixos";
-  flake.modules.finix.direnv = module "finix";
+  flake.modules.harmonix.direnv = module "harmonix";
 }

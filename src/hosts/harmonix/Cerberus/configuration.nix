@@ -15,7 +15,7 @@ in
   networking.hostName = "Cerberus";
 
   imports =
-    (with inputs.self.modules.finix; [
+    (with inputs.self.modules.harmonix; [
       system
       # device and session managers
       udev
@@ -43,7 +43,7 @@ in
       chaotic
     ])
     ++ [
-      # rtkit, below; a finix module
+      # rtkit, below; a harmonix module
       modules.rtkit
     ];
 
@@ -55,7 +55,7 @@ in
   # Stock, so it comes from chaotic-nyx's cache rather than being compiled here.
   boot.kernelPackages = pkgs.linuxPackages_cachyos;
 
-  # finix mounts an existing swapfile and does not create one. zswap sits in front of it.
+  # harmonix mounts an existing swapfile and does not create one. zswap sits in front of it.
   swapDevices = [
     {
       device = "/persistent/swapfile";
@@ -63,7 +63,7 @@ in
     }
   ];
 
-  # finix has no `system.stateVersion`; this one is home-manager's
+  # harmonix has no `system.stateVersion`; this one is home-manager's
   home-manager.users.${user}.home.stateVersion = "25.11";
 
   btop.gpu.amd = true;

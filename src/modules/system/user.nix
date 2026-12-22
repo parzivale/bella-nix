@@ -41,7 +41,7 @@ in
       };
     };
 
-  flake.modules.finix.user =
+  flake.modules.harmonix.user =
     {
       config,
       pkgs,
@@ -52,13 +52,13 @@ in
     in
     {
       users.users.${user} = account // {
-        # finix's name for `hashedPassword`
+        # harmonix's name for `hashedPassword`
         password = hashedPassword;
         uid = config.constants.uid;
         shell = pkgs.nushell;
       };
 
-      # finix has no `openssh.authorizedKeys`, so the key file is written directly. A 0444 copy,
+      # harmonix has no `openssh.authorizedKeys`, so the key file is written directly. A 0444 copy,
       # not a store symlink: sshd's StrictModes ignores keys reached through the
       # group-writable store.
       environment.etc."ssh/authorized_keys.d/${user}" = {
@@ -66,7 +66,7 @@ in
         mode = "0444";
       };
 
-      # Not set on finix: `users.mutableUsers` and `services.userborn.enable` (userborn always
-      # manages users), and `sudo.startSession` (finix's pam has no per-service switch).
+      # Not set on harmonix: `users.mutableUsers` and `services.userborn.enable` (userborn always
+      # manages users), and `sudo.startSession` (harmonix's pam has no per-service switch).
     };
 }

@@ -28,12 +28,12 @@ in
       services.openssh.settings.AllowUsers = [ "nix-builder" ];
     };
 
-  flake.modules.finix.remote-builder =
+  flake.modules.harmonix.remote-builder =
     { pkgs, ... }:
     {
       imports = [
-        inputs.self.modules.finix.signed-nix
-        inputs.self.modules.finix.openssh
+        inputs.self.modules.harmonix.signed-nix
+        inputs.self.modules.harmonix.openssh
       ];
 
       users.groups.nix-build = { };
@@ -41,7 +41,7 @@ in
         shell = pkgs.bash;
       };
 
-      # finix configures the daemon directly, not through `nix.settings`.
+      # harmonix configures the daemon directly, not through `nix.settings`.
       services.nix-daemon.settings.trusted-users = [ "nix-builder" ];
       services.openssh.settings.AllowUsers = [ "nix-builder" ];
 

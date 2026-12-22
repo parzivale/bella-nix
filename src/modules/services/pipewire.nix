@@ -11,10 +11,10 @@
     };
   };
 
-  # community-modules' pipewire and wireplumber, not finix's: they support `configPackages`,
+  # community-modules' pipewire and wireplumber, not harmonix's: they support `configPackages`,
   # which asahi-audio uses to ship its filters and routing. The two pairs cannot both be
   # imported.
-  flake.modules.finix.pipewire =
+  flake.modules.harmonix.pipewire =
     {
       config,
       pkgs,
@@ -33,9 +33,9 @@
     {
       imports = [
         inputs.community-modules.nixosModules.pipewire
-        inputs.self.modules.finix.user-services
+        inputs.self.modules.harmonix.user-services
         # device rules need a device manager, which the host picks
-        inputs.self.modules.finix.device-manager
+        inputs.self.modules.harmonix.device-manager
       ];
 
       # Without `enable` the module writes no /etc/pipewire or /etc/wireplumber, and asahi-audio's

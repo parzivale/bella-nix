@@ -47,10 +47,10 @@ in
     services.tailscale.disableTaildrop = true;
   };
 
-  flake.modules.finix.tailscale = {
+  flake.modules.harmonix.tailscale = {
     imports = [
       tailnet
-      inputs.self.modules.finix.secrets
+      inputs.self.modules.harmonix.secrets
       inputs.community-modules.nixosModules.tailscale
     ];
 
@@ -69,6 +69,6 @@ in
     # `secrets`). The daemon still runs; it does not join the tailnet.
     virtualisation.vmVariant.providers.services.units.tailscale-up.enable = false;
 
-    # No nginx ordering: no finix host serves anything behind the tailnet yet.
+    # No nginx ordering: no harmonix host serves anything behind the tailnet yet.
   };
 }

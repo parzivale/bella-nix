@@ -136,7 +136,7 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     # no inputs of its own to follow
-    finix.url = "github:harmonix-community/harmonix";
+    harmonix.url = "github:harmonix-community/harmonix";
 
     # Likewise.
     community-modules.url = "github:harmonix-community/community-modules";

@@ -7,7 +7,7 @@ _: {
 
   # /etc/lact is preserved rather than `settings` set, so the daemon owns the file and the GUI
   # can write it.
-  flake.modules.finix.lact =
+  flake.modules.harmonix.lact =
     { modules, ... }:
     {
       imports = [ modules.lact ];

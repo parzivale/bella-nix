@@ -14,7 +14,7 @@ in
       nix.settings.secret-key-files = [ config.age.secrets.deploy-key.path ];
     };
 
-  flake.modules.finix.signed-nix =
+  flake.modules.harmonix.signed-nix =
     {
       config,
       modules,
@@ -23,7 +23,7 @@ in
     }:
     {
       imports = [
-        inputs.self.modules.finix.secrets
+        inputs.self.modules.harmonix.secrets
         modules.nix-daemon
       ];
 

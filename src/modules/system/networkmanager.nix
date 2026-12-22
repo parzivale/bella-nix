@@ -2,12 +2,12 @@
 {
   # NetworkManager for every interface, with wpa_supplicant for wifi, instead of iwd and dhcpcd:
   # one owner per interface, which nmcli and applets talk to.
-  flake.modules.finix.networkmanager =
+  flake.modules.harmonix.networkmanager =
     { modules, ... }:
     {
       imports = [
         modules.networkmanager
-        inputs.self.modules.finix.wpa_supplicant
+        inputs.self.modules.harmonix.wpa_supplicant
       ];
 
       services.networkmanager.enable = true;

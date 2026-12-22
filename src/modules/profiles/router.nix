@@ -19,7 +19,7 @@
 
       services.nginx.virtualHosts = lib.mkMerge [
         (lib.mkMerge (
-          # `reverseProxy` comes with nginx, so a host without it (including finix hosts, which
+          # `reverseProxy` comes with nginx, so a host without it (including harmonix hosts, which
           # cannot evaluate the nixos nginx module) advertises nothing.
           lib.mapAttrsToList (_: nixosCfg: nixosCfg.config.reverseProxy or { }) self.nixosConfigurations
         ))

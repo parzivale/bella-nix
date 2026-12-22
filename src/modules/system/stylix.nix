@@ -1,7 +1,7 @@
 { inputs, ... }:
 let
-  # The theme, shared by the nixos and finix modules. On nixos the nixos module passes it to
-  # home-manager; on finix it is set on the home directly.
+  # The theme, shared by the nixos and harmonix modules. On nixos the nixos module passes it to
+  # home-manager; on harmonix it is set on the home directly.
   theme = pkgs: image: {
     enable = true;
     inherit image;
@@ -91,10 +91,10 @@ in
       stylix = theme pkgs config.constants.bg_img;
     };
 
-  # stylix's nixos module cannot be imported into finix (`_class = "nixos"`), so finix uses its
+  # stylix's nixos module cannot be imported into harmonix (`_class = "nixos"`), so harmonix uses its
   # home-manager module, which covers the same options and most targets. Of the nixos-only
   # targets, only `console` applies here; it is set below.
-  flake.modules.finix.stylix =
+  flake.modules.harmonix.stylix =
     { config, pkgs, ... }:
     let
       user = config.constants.username;
@@ -102,11 +102,11 @@ in
     in
     {
       imports = [
-        inputs.self.modules.finix.home-manager
-        inputs.self.modules.finix.user
+        inputs.self.modules.harmonix.home-manager
+        inputs.self.modules.harmonix.user
       ];
 
-      # Link /share/icons into profiles, so icon themes are found. Off by default on finix.
+      # Link /share/icons into profiles, so icon themes are found. Off by default on harmonix.
       xdg.icons.enable = true;
 
       # dconf on the session bus, which home-manager needs to load stylix's settings; fontconfig
@@ -120,7 +120,7 @@ in
       # the theme fonts lack.
       fonts.enableDefaultPackages = true;
 
-      # fontconfig, off by default on finix. Without /etc/fonts, no font is found.
+      # fontconfig, off by default on harmonix. Without /etc/fonts, no font is found.
       fonts.fontconfig.enable = true;
 
       # The theme's fonts, system-wide. stylix installs them only in the user's profile, so
@@ -162,7 +162,7 @@ in
           ];
 
           # Both settings below default to on only inside a nixos system (`nixosConfig`), which
-          # the finix home-manager port does not provide.
+          # the harmonix home-manager port does not provide.
           stylix = theme pkgs osConfig.constants.bg_img // {
             # on by default only inside a nixos system; generates the Kvantum and qt5ct/qt6ct config
             targets.qt.enable = true;

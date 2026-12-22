@@ -2,15 +2,15 @@
 {
   # A per-user service manager, like `systemd --user`: started by the user's session and stopped
   # with it, so its units inherit the session's environment. See `providers.services.users` in
-  # finix. Imported by every module that runs a daemon in the session.
-  flake.modules.finix.user-services =
+  # harmonix. Imported by every module that runs a daemon in the session.
+  flake.modules.harmonix.user-services =
     { config, ... }:
     let
       user = config.constants.username;
       hm = config.home-manager.users.${user};
     in
     {
-      imports = [ inputs.finix.nixosModules.dinit ];
+      imports = [ inputs.harmonix.nixosModules.dinit ];
 
       # dinit supervises each user's tree; `dinit.enable` would make it PID 1 instead
       dinit.userSupervisor.enable = true;

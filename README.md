@@ -12,7 +12,7 @@ src/
 │  │  ├─ hp-victus-laptop/
 │  │  ├─ macbook/
 │  │  └─ minecraft-server/
-│  └─ finix/           # Evaluated by finix's finixSystem (finit as pid 1)
+│  └─ harmonix/           # Evaluated by harmonix's harmonixSystem (finit as pid 1)
 ├─ modules/
 │  ├─ base/            # Core system defaults (user, home-manager, nix, boot)
 │  ├─ profiles/        # Composable feature bundles (cli, desktop, server, deploy)
@@ -25,7 +25,7 @@ src/
 ## Hosts
 
 Each host lives in `src/hosts/<evaluator>/<hostname>/` — `nixos/` for hosts built by
-nixpkgs' `nixosSystem`, `finix/` for hosts built by finix's `finixSystem`. Both land in
+nixpkgs' `nixosSystem`, `harmonix/` for hosts built by harmonix's `harmonixSystem`. Both land in
 `nixosConfigurations` and both get a deploy-rs node. A host directory contains:
 
 | File | Purpose |

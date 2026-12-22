@@ -11,7 +11,7 @@ let
         programs.home-manager.enable = true;
 
         # use-xdg-base-directories is set (nix.nix), but home-manager detects it from
-        # `nix.settings`, which finix lacks, so it would use ~/.nix-profile. A no-op on nixos, where
+        # `nix.settings`, which harmonix lacks, so it would use ~/.nix-profile. A no-op on nixos, where
         # the profile is /etc/profiles/per-user/<name>.
         nix.assumeXdg = true;
 
@@ -51,13 +51,13 @@ in
     };
   };
 
-  flake.modules.finix.home-manager = {
+  flake.modules.harmonix.home-manager = {
     imports = [
       home
       inputs.community-modules.nixosModules.home-manager
     ];
 
-    # Our home-manager input as the source community-modules imports from, so finix matches the
+    # Our home-manager input as the source community-modules imports from, so harmonix matches the
     # nixos hosts and the import is not IFD.
     nixpkgs.overlays = [
       (final: prev: {
@@ -65,7 +65,7 @@ in
       })
     ];
 
-    # No `useGlobalPkgs`, `useUserPackages` or `backupFileExtension`: the finix module already uses
+    # No `useGlobalPkgs`, `useUserPackages` or `backupFileExtension`: the harmonix module already uses
     # the system's pkgs and `users.users.<name>.packages`, and makes no backups.
     #
     # There is no systemd user session, so `systemd.user.services` does nothing. User services go

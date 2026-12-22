@@ -12,5 +12,5 @@ let
 in
 {
   flake.modules.nixos.deployable.imports = from "nixos";
-  flake.modules.finix.deployable.imports = from "finix";
+  flake.modules.harmonix.deployable.imports = from "harmonix";
 }

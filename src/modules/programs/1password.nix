@@ -33,7 +33,7 @@ in
     };
 
   # the same on both classes
-  flake.modules.finix._1password =
+  flake.modules.harmonix._1password =
     {
       config,
       modules,

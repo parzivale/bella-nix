@@ -7,7 +7,7 @@
       # is the union of both trees rather than one directory.
       allHosts = builtins.attrNames (
         lib.filterAttrs (_: type: type == "directory") (
-          builtins.readDir ../../hosts/nixos // builtins.readDir ../../hosts/finix
+          builtins.readDir ../../hosts/nixos // builtins.readDir ../../hosts/harmonix
         )
       );
       currentHost = osConfig.networking.hostName;
@@ -108,13 +108,13 @@
       };
     };
 
-  flake.modules.finix.ssh =
+  flake.modules.harmonix.ssh =
     { config, ... }:
     let
       user = config.constants.username;
     in
     {
-      imports = with inputs.self.modules.finix; [
+      imports = with inputs.self.modules.harmonix; [
         secrets
         openssh
         preservation

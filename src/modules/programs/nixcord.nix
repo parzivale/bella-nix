@@ -48,5 +48,5 @@ in
     };
 
   flake.modules.nixos.nixcord = nixcord inputs.self.modules.nixos.home-manager;
-  flake.modules.finix.nixcord = nixcord inputs.self.modules.finix.home-manager;
+  flake.modules.harmonix.nixcord = nixcord inputs.self.modules.harmonix.home-manager;
 }

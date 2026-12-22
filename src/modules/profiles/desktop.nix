@@ -45,5 +45,5 @@ let
 in
 {
   flake.modules.nixos.desktop.imports = from "nixos";
-  flake.modules.finix.desktop.imports = from "finix";
+  flake.modules.harmonix.desktop.imports = from "harmonix";
 }

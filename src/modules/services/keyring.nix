@@ -30,7 +30,7 @@ in
     };
   };
 
-  flake.modules.finix.keyring =
+  flake.modules.harmonix.keyring =
     { modules, ... }:
     {
       imports = [
@@ -43,7 +43,7 @@ in
       # it sets up a wrapper, registers the dbus services and the portal.
       programs.gnome-keyring.enable = true;
 
-      # No `enableGnomeKeyring` for pam: finix's pam module has no such switch, so the keyring
+      # No `enableGnomeKeyring` for pam: harmonix's pam module has no such switch, so the keyring
       # is unlocked by hand.
     };
 }

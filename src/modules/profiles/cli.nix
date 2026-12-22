@@ -18,5 +18,5 @@ let
 in
 {
   flake.modules.nixos.cli.imports = from "nixos";
-  flake.modules.finix.cli.imports = from "finix";
+  flake.modules.harmonix.cli.imports = from "harmonix";
 }

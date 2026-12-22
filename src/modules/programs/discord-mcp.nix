@@ -4,7 +4,7 @@ let
   # on every tool. Not a secret, unlike the token.
   guildId = "1581994711554461718";
 
-  # The same module for nixos and finix; `class` only picks which home-manager it imports.
+  # The same module for nixos and harmonix; `class` only picks which home-manager it imports.
   module =
     class:
     { config, ... }:
@@ -125,5 +125,5 @@ in
     };
 
   flake.modules.nixos.discord-mcp = module "nixos";
-  flake.modules.finix.discord-mcp = module "finix";
+  flake.modules.harmonix.discord-mcp = module "harmonix";
 }

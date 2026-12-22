@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  # finix only: sessiond as the session manager. A host imports this or `elogind`.
+  # harmonix only: sessiond as the session manager. A host imports this or `elogind`.
   #
   # - sessiond tracks sessions: polkit (built with ConsoleKit support) asks it which session is
   #   active, and greetd's pam_sessiond creates /run/user/<uid>.
@@ -10,10 +10,10 @@
   #
   # Not sessiond-power: nothing here suspends or powers off as the user. A host handles its lid
   # itself (see the macbook's acpid handler).
-  flake.modules.finix.sessiond =
+  flake.modules.harmonix.sessiond =
     { config, ... }:
     {
-      imports = [ inputs.finix.nixosModules.sessiond-uaccess ];
+      imports = [ inputs.harmonix.nixosModules.sessiond-uaccess ];
 
       services.sessiond.enable = true;
       services.seatd.enable = true;

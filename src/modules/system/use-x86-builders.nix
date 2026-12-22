@@ -1,7 +1,7 @@
 { inputs, ... }:
 let
   hostName = "Cerberus";
-  hostKey = ../../hosts/finix/Cerberus/ssh_host_ed25519_key.pub;
+  hostKey = ../../hosts/harmonix/Cerberus/ssh_host_ed25519_key.pub;
 
   # As in `use-arm-builders`: one value, taken by the same submodule on both
   # sides.
@@ -41,14 +41,14 @@ in
       nix.buildMachines = [ (machine config.age.secrets.nix-builder-key.path) ];
     };
 
-  flake.modules.finix.use-x86-builders =
+  flake.modules.harmonix.use-x86-builders =
     { config, modules, ... }:
     {
       imports = [
-        inputs.self.modules.finix.secrets
+        inputs.self.modules.harmonix.secrets
         modules.ssh
         # As in use-arm-builders: the daemon has to be on, not merely declared.
-        inputs.self.modules.finix.nix
+        inputs.self.modules.harmonix.nix
       ];
 
       programs.ssh = {

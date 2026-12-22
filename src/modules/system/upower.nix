@@ -26,14 +26,14 @@ in
     };
   };
 
-  flake.modules.finix.upower =
+  flake.modules.harmonix.upower =
     { modules, ... }:
     {
       imports = [
         modules.upower
-        # finix leaves device management off; this module's rules go nowhere
+        # harmonix leaves device management off; this module's rules go nowhere
         # without it. The host picks one; no nixos counterpart.
-        inputs.self.modules.finix.device-manager
+        inputs.self.modules.harmonix.device-manager
       ];
 
       services.upower = {

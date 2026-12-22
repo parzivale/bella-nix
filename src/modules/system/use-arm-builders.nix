@@ -1,9 +1,9 @@
 { inputs, ... }:
 let
   hostName = "macbook";
-  hostKey = ../../hosts/finix/macbook/ssh_host_ed25519_key.pub;
+  hostKey = ../../hosts/harmonix/macbook/ssh_host_ed25519_key.pub;
 
-  # The builder: `nix.buildMachines` (nixos) and `services.nix-daemon.buildMachines` (finix)
+  # The builder: `nix.buildMachines` (nixos) and `services.nix-daemon.buildMachines` (harmonix)
   # take the same submodule.
   machine = sshKey: {
     protocol = "ssh-ng";
@@ -38,15 +38,15 @@ in
       nix.buildMachines = [ (machine config.age.secrets.nix-builder-key.path) ];
     };
 
-  flake.modules.finix.use-arm-builders =
+  flake.modules.harmonix.use-arm-builders =
     { config, modules, ... }:
     {
       imports = [
-        inputs.self.modules.finix.secrets
+        inputs.self.modules.harmonix.secrets
         # the ssh client, for reaching the builder
         modules.ssh
         # the nix module enables the daemon, which reads `buildMachines`
-        inputs.self.modules.finix.nix
+        inputs.self.modules.harmonix.nix
       ];
 
       programs.ssh = {

@@ -46,11 +46,11 @@ rec {
     ) (subdirs src);
 
   # Each directory under `src/hosts` is a class, evaluated by its entry in `builders`: nixos
-  # through nixpkgs' nixosSystem, finix through `finixSystem`. Both land in `nixosConfigurations`.
+  # through nixpkgs' nixosSystem, harmonix through `harmonixSystem`. Both land in `nixosConfigurations`.
   hosts = lib.mapAttrs (class: _: loadHosts (./src/hosts + "/${class}")) (subdirs ./src/hosts);
   modules = loadModules ./src/modules;
 
-  # Every host gets `base` plus what it imports. Everything else is imported by name, so finix
+  # Every host gets `base` plus what it imports. Everything else is imported by name, so harmonix
   # hosts get no nixpkgs-only modules.
   hostModules = lib.concatLists (
     lib.mapAttrsToList (
@@ -95,24 +95,24 @@ rec {
       };
     };
 
-  # Like finix's own `finixSystem`, but evaluated with `class = "finix"`, so importing a
-  # `modules.nixos` module into a finix host fails at the import. finix's modules declare no class.
+  # Like harmonix's own `harmonixSystem`, but evaluated with `class = "harmonix"`, so importing a
+  # `modules.nixos` module into a harmonix host fails at the import. harmonix's modules declare no class.
   #
-  # `args.modules` is the host's module list; the `modules` specialArg is finix's module set
+  # `args.modules` is the host's module list; the `modules` specialArg is harmonix's module set
   # (`modules.facter` and so on).
-  finixSystem =
+  harmonixSystem =
     args@{
       specialArgs ? { },
       modules,
     }:
     let
       eval = lib.evalModules {
-        class = "finix";
+        class = "harmonix";
         specialArgs = specialArgs // {
-          modules = inputs.finix.nixosModules;
+          modules = inputs.harmonix.nixosModules;
         };
         modules = [
-          inputs.finix.nixosModules.default
+          inputs.harmonix.nixosModules.default
 
           # the flake's nixpkgs; the host sets `nixpkgs.hostPlatform`
           { nixpkgs.source = inputs.nixpkgs; }
@@ -129,7 +129,7 @@ rec {
   # one builder per host class (directory under `src/hosts`)
   builders = {
     nixos = lib.nixosSystem;
-    finix = finixSystem;
+    harmonix = harmonixSystem;
   };
 
   mkHost =
@@ -142,7 +142,7 @@ rec {
 
   hostSystem = hostName: self.nixosConfigurations.${hostName}.pkgs.stdenv.hostPlatform.system;
 
-  # Both classes deploy through nixos' activation, which finix supports through its
+  # Both classes deploy through nixos' activation, which harmonix supports through its
   # nixos-compat module (`system.build.toplevel`, `boot.loader.systemd-boot.enable`).
   mkDeployForHost = hostName: {
     hostname = hostName + "." + vars.tailscale_dns;

@@ -31,7 +31,7 @@ nix build .#nixosConfigurations.<hostname>.config.system.build.toplevel
 
 ### Module System
 
-All modules expose `flake.modules.nixos.<name>` and are auto-loaded from `src/modules/` by `loadModules` in `lib.nix`. Every host automatically imports only the `base` module; everything else, disko and agenix included, is a module the host imports by name (e.g. `disko` for hosts with a `disk-configuration.nix`, `apple-silicon` for finix Apple Silicon machines).
+All modules expose `flake.modules.nixos.<name>` and are auto-loaded from `src/modules/` by `loadModules` in `lib.nix`. Every host automatically imports only the `base` module; everything else, disko and agenix included, is a module the host imports by name (e.g. `disko` for hosts with a `disk-configuration.nix`, `apple-silicon` for harmonix Apple Silicon machines).
 
 **Module hierarchy:**
 - `base/` - Core system defaults (user, home-manager, nix settings, boot)
@@ -46,7 +46,7 @@ All modules expose `flake.modules.nixos.<name>` and are auto-loaded from `src/mo
 
 ### Host Configuration
 
-Hosts live in `src/hosts/<evaluator>/<hostname>/` (`nixos/` or `finix/`) with:
+Hosts live in `src/hosts/<evaluator>/<hostname>/` (`nixos/` or `harmonix/`) with:
 - `configuration.nix` - Main config, imports modules from profiles/programs
 - `disk-configuration.nix` - Disko disk layout
 - `hardware-configuration.nix` - Hardware-specific settings

@@ -199,7 +199,7 @@ in
       ];
     };
 
-  flake.modules.finix.deploy-user =
+  flake.modules.harmonix.deploy-user =
     {
       config,
       pkgs,

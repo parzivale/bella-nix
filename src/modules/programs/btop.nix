@@ -79,5 +79,5 @@ in
   };
 
   flake.modules.nixos.btop = btop inputs.self.modules.nixos.home-manager;
-  flake.modules.finix.btop = btop inputs.self.modules.finix.home-manager;
+  flake.modules.harmonix.btop = btop inputs.self.modules.harmonix.home-manager;
 }

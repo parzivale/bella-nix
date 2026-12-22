@@ -1,6 +1,6 @@
 { inputs, ... }:
 let
-  # The same module for nixos and finix; `class` only picks which home-manager it imports.
+  # The same module for nixos and harmonix; `class` only picks which home-manager it imports.
   module =
     class:
     { config, ... }:
@@ -35,5 +35,5 @@ in
   };
 
   flake.modules.nixos.git = module "nixos";
-  flake.modules.finix.git = module "finix";
+  flake.modules.harmonix.git = module "harmonix";
 }

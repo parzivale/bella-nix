@@ -15,7 +15,7 @@ in
   networking.hostName = "macbook";
 
   imports =
-    (with inputs.self.modules.finix; [
+    (with inputs.self.modules.harmonix; [
       system
       secrets
       home-manager
@@ -44,7 +44,7 @@ in
       bolt-launcher
     ])
     ++ [
-      # FEX, below; binfmt_misc registration is its own finix module
+      # FEX, below; binfmt_misc registration is its own harmonix module
       modules.binfmt
 
       # sinit as PID 1 and harmonix-rc as the service manager, selected below. finit is always
@@ -65,7 +65,7 @@ in
     mask = ''\xff\xff\xff\xff\xff\xfe\xfe\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff'';
   };
 
-  # 24GB on the persistent subvolume. finix mounts an existing swapfile and does not create one;
+  # 24GB on the persistent subvolume. harmonix mounts an existing swapfile and does not create one;
   # make it once with:
   #
   #   btrfs filesystem mkswapfile --size 24g /persistent/swapfile

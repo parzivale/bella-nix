@@ -12,7 +12,7 @@
     };
   };
 
-  flake.modules.finix.avahi =
+  flake.modules.harmonix.avahi =
     { modules, ... }:
     {
       imports = [ modules.avahi ];
@@ -21,7 +21,7 @@
         enable = true;
 
         # nixpkgs' `publish` submodule is a convenience over avahi-daemon.conf's
-        # [publish] section; finix takes the file's own keys, so the same four
+        # [publish] section; harmonix takes the file's own keys, so the same four
         # choices are spelled the way avahi reads them. Strings rather than
         # booleans: the ini generator would write `true`, and avahi wants `yes`.
         settings.publish = {
@@ -32,7 +32,7 @@
         };
       };
 
-      # No `nssmdns4`: finix's /etc/nsswitch.conf has no option to extend it. avahi advertises
+      # No `nssmdns4`: harmonix's /etc/nsswitch.conf has no option to extend it. avahi advertises
       # the host, but glibc does not resolve .local names.
     };
 }

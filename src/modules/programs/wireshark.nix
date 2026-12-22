@@ -19,12 +19,12 @@ in
 {
   flake.modules.nixos.wireshark = shared "nixos";
 
-  flake.modules.finix.wireshark =
+  flake.modules.harmonix.wireshark =
     { modules, ... }:
     {
       imports = [
         modules.wireshark
-        (shared "finix")
+        (shared "harmonix")
       ];
     };
 }

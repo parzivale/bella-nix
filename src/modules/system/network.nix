@@ -13,7 +13,7 @@
 
   # DHCP on wired and wireless interfaces through dhcpcd, as networkd does on nixos. iwd handles
   # its own wireless interfaces.
-  flake.modules.finix.network =
+  flake.modules.harmonix.network =
     { lib, modules, ... }:
     {
       imports = [ modules.dhcpcd ];

@@ -3,9 +3,9 @@ _: {
     powerManagement.powertop.enable = true;
   };
 
-  # finix keeps this under `services`, with tlp and thermald. A host opts out with
+  # harmonix keeps this under `services`, with tlp and thermald. A host opts out with
   # `services.powertop.enable = lib.mkForce false` (nixos: `powerManagement.powertop.enable`).
-  flake.modules.finix.powertop =
+  flake.modules.harmonix.powertop =
     { modules, ... }:
     {
       imports = [ modules.powertop ];

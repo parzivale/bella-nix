@@ -60,13 +60,13 @@ let
 in
 {
   # r8169 (in-tree) also probes the RTL8126 and wins the race, so it is blacklisted. nixos and
-  # finix spell the blacklist differently.
+  # harmonix spell the blacklist differently.
   flake.modules.nixos.r8126 = {
     imports = [ driver ];
     boot.blacklistedKernelModules = [ "r8169" ];
   };
 
-  flake.modules.finix.r8126 = {
+  flake.modules.harmonix.r8126 = {
     imports = [ driver ];
     programs.modprobe.blacklist = [ "r8169" ];
   };
