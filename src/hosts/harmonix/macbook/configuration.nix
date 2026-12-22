@@ -47,6 +47,9 @@ in
       # FEX, below; binfmt_misc registration is its own harmonix module
       modules.binfmt
 
+      # the brightness keys, below
+      modules.brightnessctl
+
       # sinit as PID 1 and harmonix-rc as the service manager, selected below. finit is always
       # loaded; these are not.
       modules.sinit
@@ -87,24 +90,18 @@ in
     greetd.enable = false;
   };
 
-  # brightnessctl, for the keys below, set brightness through elogind, which sessiond does not
-  # replace: grant the session's user the panel and keyboard backlights instead
-  services.sessiond-uaccess.extraConfig = ''
-    device {
-      access = "rw",
-      match = function(dev)
-        return dev.subsystem == "backlight" or dev.subsystem == "leds"
-      end,
-    }
-  '';
+  # The brightness keys below. With elogind gone, brightnessctl writes the brightness files
+  # itself: harmonix builds it without elogind (nixpkgs' would still ask for it), and its rules
+  # give the backlights to `video`. LEDs (the keyboard backlight) too, rather than to `input`,
+  # which would also open every keyboard and mouse to the user's programs.
+  programs.brightnessctl = {
+    enable = true;
+    ledGroup = "video";
+  };
+  users.users.${user}.extraGroups = [ "video" ];
 
-  home-manager.users.${user} =
-    { pkgs, ... }:
-    {
-      home = {
-        stateVersion = "25.11";
-        packages = [ pkgs.brightnessctl ];
-      };
+  home-manager.users.${user} = {
+    home.stateVersion = "25.11";
 
       programs.niri.settings = {
         input = {
