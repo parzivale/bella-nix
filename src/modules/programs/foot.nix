@@ -24,7 +24,12 @@ in
       home.packages = [ pkgs.wl-clipboard ];
 
       # colours and font come from stylix
-      programs.foot.enable = true;
+      programs.foot = {
+        enable = true;
+
+        # lines per scroll step, wheel and touchpad alike (default 3)
+        settings.scrollback.multiplier = 5.0;
+      };
     };
 
   flake.modules.nixos.foot = foot inputs.self.modules.nixos.home-manager;

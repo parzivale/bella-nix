@@ -25,6 +25,10 @@ let
 in
 {
   flake.modules.homeManager.claude = _: {
+    # Scroll speed in the fullscreen UI, which captures the mouse, so the terminal's own scroll
+    # setting does not apply. /scroll-speed cannot save it: settings.json is read-only.
+    home.sessionVariables.CLAUDE_CODE_SCROLL_SPEED = "6";
+
     programs.claude-code = {
       enable = true;
 
