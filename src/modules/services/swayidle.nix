@@ -127,6 +127,24 @@
 
       home-manager.users.${user}.imports = [ inputs.self.modules.homeManager.swayidle ];
 
+      # Lock before suspending, from the suspend side. swayidle's `before-sleep` waits for
+      # login1's PrepareForSleep, which elogind sends and sessiond (and its login1 proxy) do not.
+      # The hook runs as root, so the lock script runs as the user in their Wayland session;
+      # swaylock -f returns once the screen is locked, so suspend waits for it, up to 5s. On
+      # elogind both fire, and the script's guard keeps one locker.
+      providers.resumeAndSuspend.hooks.lock = {
+        event = "suspend";
+        action = ''
+          uid=$(${pkgs.coreutils}/bin/id -u ${user})
+          for socket in /run/user/"$uid"/wayland-[0-9]; do
+            [ -S "$socket" ] || continue
+            ${pkgs.util-linux}/bin/runuser -u ${user} -- ${pkgs.coreutils}/bin/env \
+              XDG_RUNTIME_DIR=/run/user/"$uid" WAYLAND_DISPLAY="''${socket##*/}" \
+              ${pkgs.coreutils}/bin/timeout 5 ${lock} || true
+          done
+        '';
+      };
+
       # A pam service for swaylock. Without one pam falls back to `other`, which denies every
       # password. The stack is `login`'s, as in harmonix's hyprlock module.
       security.pam.services.swaylock = {
