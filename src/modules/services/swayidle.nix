@@ -87,6 +87,7 @@
     }:
     let
       user = config.constants.username;
+      userCfg = config.users.users.${user};
 
       # The running niri, not nixpkgs': `niri msg`'s IPC changes between builds. The nixos half
       # uses `pkgs.niri` and has the same mismatch.
@@ -129,7 +130,9 @@
 
       # Lock before suspending, from the suspend side. swayidle's `before-sleep` waits for
       # login1's PrepareForSleep, which elogind sends and sessiond (and its login1 proxy) do not.
-      # The hook runs as root, so the lock script runs as the user in their Wayland session;
+      # The hook runs as root, so the lock script runs as the user in their Wayland session,
+      # through setpriv: runuser goes through pam, and there is no `runuser` pam service, so
+      # `other` refuses it. setpriv keeps root's environment, hence HOME, for swaylock's config;
       # swaylock -f returns once the screen is locked, so suspend waits for it, up to 5s. On
       # elogind both fire, and the script's guard keeps one locker.
       providers.resumeAndSuspend.hooks.lock = {
@@ -138,7 +141,8 @@
           uid=$(${pkgs.coreutils}/bin/id -u ${user})
           for socket in /run/user/"$uid"/wayland-[0-9]; do
             [ -S "$socket" ] || continue
-            ${pkgs.util-linux}/bin/runuser -u ${user} -- ${pkgs.coreutils}/bin/env \
+            ${pkgs.util-linux}/bin/setpriv --reuid=${user} --regid=${userCfg.group} --init-groups -- \
+              ${pkgs.coreutils}/bin/env HOME=${userCfg.home} \
               XDG_RUNTIME_DIR=/run/user/"$uid" WAYLAND_DISPLAY="''${socket##*/}" \
               ${pkgs.coreutils}/bin/timeout 5 ${lock} || true
           done
