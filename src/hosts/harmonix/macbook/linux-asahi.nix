@@ -254,7 +254,8 @@ let
             USB_GADGET = yes;
             USB_DWC3_DUAL_ROLE = yes;
             USB_ROLE_SWITCH = yes;
-            TYPEC = module;
+            # built in, as DRM_APPLE is: the display driver switches ports to DisplayPort through it
+            TYPEC = yes;
             TYPEC_TPS6598X = module;
             # Needed for the Type-C ports, so for every USB device: tipd waits for the USB4
             # router, which waits for the cio reset controller.
@@ -327,8 +328,9 @@ let
             # -------------------------------------------------------------------------------
             # Sound
             # -------------------------------------------------------------------------------
-            SOUND = module;
-            SND = module;
+            SOUND = yes;
+            # the core built in, as DRM_APPLE is, for its DisplayPort audio; the drivers stay modules
+            SND = yes;
             SND_DYNAMIC_MINORS = yes;
             SND_SOC = module;
             SND_SOC_APPLE_MCA = module;
