@@ -2,6 +2,7 @@ _:
 {
   config,
   lib,
+  pkgs,
   modules,
   ...
 }:
@@ -116,6 +117,17 @@ _:
   environment.etc."tiny-dfr/screenshot.svg".text = ''
     <svg xmlns="http://www.w3.org/2000/svg" height="48" viewBox="0 -960 960 960" width="48"><path fill="white" d="M80-560v-240q0-33 23.5-56.5T160-880h240v80H160v240H80ZM520-880h240q33 0 56.5 23.5T840-800v240h-80v-240H520v-80ZM80-400h80v240h240v80H160q-33 0-56.5-23.5T80-160v-240Zm680 0v240H520v80h240q33 0 56.5-23.5T840-160v-240h-80Z"/></svg>
   '';
+
+  # tiny-dfr's seat rule puts the Touch Bar on its own seat, so the compositor leaves it to
+  # tiny-dfr, but matches it by `name`, which only the parent input device has. The event node
+  # stays on seat0 and niri opens it as a touchscreen; elogind kept it off seat0's session, seatd
+  # does not. ATTRS matches through the parents. Not a structured rule: those match the device
+  # itself only, and set no properties.
+  providers.devices.rules.packages = [
+    (pkgs.writeTextDir "etc/udev/rules.d/99-touchbar-seat-event.rules" ''
+      SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Mac14,7 Touch Bar", ENV{ID_SEAT}="seat-touchbar"
+    '')
+  ];
 
   nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
 }
