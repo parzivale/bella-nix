@@ -10,10 +10,11 @@
       hm = config.home-manager.users.${user};
     in
     {
-      imports = [ inputs.harmonix.nixosModules.dinit ];
+      imports = [ inputs.harmonix.nixosModules.harmonix-rc ];
 
-      # dinit supervises each user's tree; `dinit.enable` would make it PID 1 instead
-      dinit.userSupervisor.enable = true;
+      # harmonix-rc supervises each user's tree, whatever the PID 1 and system service manager;
+      # `init.harmonix-rc.enable` would make it the system's service manager as well
+      init.harmonix-rc.userSupervisor.enable = true;
 
       # home-manager's session variables, which nothing else applies here: profile.d is read only
       # by shells, and environment.d only by systemd's user manager. Both sources, since neither

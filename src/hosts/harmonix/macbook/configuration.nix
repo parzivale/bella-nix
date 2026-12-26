@@ -58,8 +58,8 @@ in
 
   # sinit with harmonix-rc boots this machine faster than finit. No notify, s6 or pidfile
   # readiness, a fixed respawn backoff, and no start or stop timeouts.
-  sinit.enable = true;
-  harmonix-rc.enable = true;
+  init.sinit.enable = true;
+  init.harmonix-rc.enable = true;
 
   # x86_64 binaries (e.g. Wine) through FEX
   boot.binfmt.registrations.fex-x86_64 = {
