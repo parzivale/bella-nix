@@ -44,6 +44,11 @@ _:
   '';
   boot.initrd.enable = false;
 
+  # No transparent huge pages. With 16K pages they are 32M, too big for almost anything to use,
+  # and having them on makes the kernel keep 11 pageblocks (16M each here) free for them:
+  # min_free_kbytes 176M rather than ~16M.
+  boot.kernelParams = [ "transparent_hugepage=never" ];
+
   # limine installs to the removable path, which U-Boot finds, so no boot entry is written
   boot.loader.efi.canTouchEfiVariables = false;
 
