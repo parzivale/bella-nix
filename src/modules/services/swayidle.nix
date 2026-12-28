@@ -64,7 +64,7 @@
         wantedBy = [ "graphical-session.target" ];
         serviceConfig = {
           Type = "simple";
-          ExecStart = "${pkgs.swaylock-effects}/bin/swaylock --clock --fade-in 1";
+          ExecStart = "${pkgs.swaylock-effects}/bin/swaylock --clock";
           Restart = "no";
         };
       };
@@ -102,7 +102,7 @@
           exit 0
         fi
 
-        exec ${pkgs.swaylock-effects}/bin/swaylock --clock --fade-in 1 -f
+        exec ${pkgs.swaylock-effects}/bin/swaylock --clock -f
       '';
 
       after_resume = pkgs.writeShellScript "swayidle-after-resume" ''
