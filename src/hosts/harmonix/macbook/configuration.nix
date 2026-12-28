@@ -94,6 +94,22 @@ in
   # sessiond-login1-proxy answers for the active session through sessiond-backlight. No group.
   services.sessiond-login1-proxy.enable = true;
 
+  # hci_bcm4377 does not survive s2idle: on resume the bluetooth core's Set Event Mask and Write
+  # Scan Enable time out (2s each), stalling or hanging resume. Unload the driver after the lock
+  # hook (1000) and load it back on resume, so no hci device exists across the sleep. `|| true`:
+  # if something holds the module, suspend still goes ahead.
+  providers.resumeAndSuspend.hooks = {
+    bluetooth-down = {
+      event = "suspend";
+      priority = 1100;
+      action = "${pkgs.kmod}/bin/modprobe -r hci_bcm4377 || true";
+    };
+    bluetooth-up = {
+      event = "resume";
+      action = "${pkgs.kmod}/bin/modprobe hci_bcm4377 || true";
+    };
+  };
+
   home-manager.users.${user} = {
     home.stateVersion = "25.11";
     home.packages = [ pkgs.brightnessctl ];
