@@ -110,6 +110,19 @@ in
     };
   };
 
+  # Keep the speakers open when idle. Suspended, the next sound reopens the device and powers the
+  # amps back up first, which eats the start of a short sound like a notification. Costs some
+  # battery: the amps and asahi-audio's DSP keep running on silence.
+  programs.pipewire.wireplumber.extraConfig."51-speakers-no-suspend" = {
+    "monitor.alsa.rules" = [
+      {
+        # the device asahi-audio renames to RawSpeakers, by path: its rule (99) runs after this one
+        matches = [ { "api.alsa.path" = "hw:AppleJ493,1"; } ];
+        actions.update-props."session.suspend-timeout-seconds" = 0;
+      }
+    ];
+  };
+
   home-manager.users.${user} = {
     home.stateVersion = "25.11";
     home.packages = [ pkgs.brightnessctl ];
