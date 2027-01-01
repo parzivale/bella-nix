@@ -27,8 +27,9 @@ in
       programs.foot = {
         enable = true;
 
-        # lines per scroll step, wheel and touchpad alike (default 3)
-        settings.scrollback.multiplier = 5.0;
+        # scroll steps per touchpad travel or wheel click (default 3). helix moves one line per
+        # step: see editor.scroll-lines
+        settings.scrollback.multiplier = 20.0;
       };
     };
 

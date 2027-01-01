@@ -21,13 +21,14 @@ in
         enable = true;
         defaultEditor = true;
         extraPackages = with pkgs; [
-          cargo
           statix
           deadnix
           nixfmt-tree
           efm-langserver
         ];
         settings.editor = {
+          # one line per scroll step; foot's scrollback.multiplier sets the speed
+          scroll-lines = 1;
           bufferline = "multiple";
           statusline = {
             left = [
