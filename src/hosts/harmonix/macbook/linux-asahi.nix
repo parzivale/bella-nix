@@ -178,9 +178,10 @@ let
             SPI = yes;
             SPI_APPLE = module;
             SPMI = yes;
-            SPMI_APPLE = module;
+            # built in for the SMC's RTC, below: its rtc_offset is a cell in the PMU's NVMEM
+            SPMI_APPLE = yes;
             NVMEM = yes;
-            NVMEM_APPLE_SPMI = module;
+            NVMEM_APPLE_SPMI = yes;
             PWM = yes;
             PWM_APPLE = module;
             NEW_LEDS = yes;
@@ -194,8 +195,10 @@ let
             MULTIPLEXER = yes;
             MUX_APPLE_DPXBAR = module;
 
-            # SMC
-            MFD_MACSMC = module;
+            # SMC. The core and its RTC are built in, with the SPMI NVMEM above, so RTC_HCTOSYS sets
+            # the clock before init: as modules it was set about 0.8s into userspace, and whatever
+            # started first (fcron, the logs) saw 1970. The other SMC drivers stay modules.
+            MFD_MACSMC = yes;
             GPIO_MACSMC = module;
             HWMON = yes;
             SENSORS_MACSMC_HWMON = module;
@@ -206,7 +209,7 @@ let
             POWER_RESET = yes;
             POWER_RESET_MACSMC = module;
             RTC_CLASS = yes;
-            RTC_DRV_MACSMC = module;
+            RTC_DRV_MACSMC = yes;
 
             # Ambient light
             IIO = yes;
