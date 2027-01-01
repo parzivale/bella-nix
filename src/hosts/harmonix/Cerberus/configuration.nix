@@ -29,6 +29,7 @@ in
       deployer
       deployable
       desktop
+      blender
       cli
       steam
       bolt-launcher

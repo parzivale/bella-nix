@@ -21,6 +21,7 @@ in
     deployer
     deployable
     desktop
+    blender
     # GPU + monitor control
     nvidia
     ddcutil

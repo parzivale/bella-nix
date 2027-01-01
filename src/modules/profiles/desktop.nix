@@ -19,11 +19,9 @@ let
     "fuzzel"
     "_1password"
     "claude"
-    "discord-mcp"
     "nixcord"
     "spotify-player"
     "prismlauncher"
-    "blender"
 
     # desktop hardware/services
     "xdg-desktop-portal-termfilepickers"
