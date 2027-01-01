@@ -698,11 +698,11 @@
     },
     "harmonix": {
       "locked": {
-        "lastModified": 1798823718,
-        "narHash": "sha256-1eAiDW9b9VcnIB9MZG7DKSlk2/DEpu975v/9SQeAtq8=",
+        "lastModified": 1798842043,
+        "narHash": "sha256-C+CDJwHvvHs6MQ8MYNUyXfQca2nYgvjfGERjYLumHkE=",
         "owner": "harmonix-community",
         "repo": "harmonix",
-        "rev": "c5204f998334d484d74f59a9c6f6c2328820b540",
+        "rev": "4d89662f36144a7805ca42a3b3b421725c49bf05",
         "type": "github"
       },
       "original": {
