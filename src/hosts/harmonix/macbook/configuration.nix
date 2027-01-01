@@ -50,8 +50,7 @@ in
       # the brightness keys, below
       modules.sessiond-login1-proxy
 
-      # sinit as PID 1 and harmonix-rc as the service manager, selected below. finit is always
-      # loaded; these are not.
+      # sinit as PID 1 and harmonix-rc as the service manager, selected below
       modules.sinit
       modules.harmonix-rc
     ];

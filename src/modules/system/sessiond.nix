@@ -13,7 +13,11 @@
   flake.modules.harmonix.sessiond =
     { config, ... }:
     {
-      imports = [ inputs.harmonix.nixosModules.sessiond-uaccess ];
+      imports = with inputs.harmonix.nixosModules; [
+        sessiond
+        sessiond-uaccess
+        seatd
+      ];
 
       services.sessiond.enable = true;
       services.seatd.enable = true;

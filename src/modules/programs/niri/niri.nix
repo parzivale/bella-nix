@@ -117,6 +117,8 @@
         # that half is `xdg.configFile`, which the home-manager port supports.
         modules.niri
         modules.greetd
+        # `services.polkit.agent`, below
+        modules.polkit
         # libinput enumerates input devices through udev, so a compositor
         # without it has no keyboard. The host picks one.
         inputs.self.modules.harmonix.device-manager
